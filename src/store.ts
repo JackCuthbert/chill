@@ -1,0 +1,338 @@
+import { useSyncExternalStore } from 'react'
+import { SEEDS, SOUNDS, WARMUPS, placeBells, type BellSound } from './model'
+
+export const MIN_MINUTES = 1
+export const MAX_MINUTES = 120
+
+export interface Setup {
+  source: 'bells' | 'video'
+  videoId: string | null
+  minutes: number
+  offsets: number[]
+  sound: BellSound
+  endSound: BellSound
+  warmup: number
+}
+
+export interface Preset {
+  id: string
+  name: string
+  setup: Setup
+}
+
+export interface Video {
+  youtubeId: string
+  title?: string
+  channel?: string
+  durationSeconds?: number
+  unavailable: boolean
+  useCount: number
+  lastUsedAt?: string
+  createdAt: string
+}
+
+export interface Session {
+  id: string
+  startedAt: string
+  plannedSeconds: number
+  satSeconds: number
+  completed: boolean
+  source: 'bells' | 'video'
+  warmupSeconds: number
+  bellSound?: BellSound
+  lastBellSound?: BellSound
+  bellOffsets: number[]
+  videoId?: string
+}
+
+export const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+
+export interface Data {
+  setup: Setup
+  volume: number
+  theme: Theme
+  presets: Preset[]
+  videos: Video[]
+  sessions: Session[]
+}
+
+const KEY = 'chill'
+const FILE_KIND = 'chill-backup'
+const FILE_VERSION = 1
+
+// randomUUID exists only on secure pages; plain-HTTP LAN access needs this.
+export const newId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('')
+
+const seedPresets = (): Preset[] =>
+  SEEDS.map((seed) => ({
+    id: newId(),
+    name: seed.name,
+    setup: {
+      source: 'bells',
+      videoId: null,
+      minutes: seed.minutes,
+      offsets: placeBells(seed.minutes * 60, seed.interval),
+      sound: seed.sound,
+      endSound: seed.endSound,
+      warmup: 10,
+    },
+  }))
+
+export function defaults(): Data {
+  const presets = seedPresets()
+  return {
+    setup: presets[0]!.setup,
+    volume: 100,
+    theme: 'system',
+    presets,
+    videos: [],
+    sessions: [],
+  }
+}
+
+// Checks at the storage and import boundary. Anything else is dropped.
+type Obj = Record<string, unknown>
+const isObj = (v: unknown): v is Obj =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const str = (v: unknown): v is string => typeof v === 'string'
+const int = (v: unknown, min: number, max: number): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
+const isBell = (v: unknown): v is BellSound =>
+  SOUNDS.some((sound) => sound === v)
+const isDate = (v: unknown): v is string =>
+  str(v) && !Number.isNaN(Date.parse(v))
+const isSource = (v: unknown): v is Setup['source'] =>
+  v === 'bells' || v === 'video'
+const VIDEO_ID = /^[\w-]{11}$/
+
+const ascending = (offsets: number[]) =>
+  offsets.every((t, i) => i === 0 || t > (offsets[i - 1] ?? -1))
+
+const offsetsFor = (v: unknown, duration: number): v is number[] =>
+  Array.isArray(v) &&
+  v.length >= 2 &&
+  v.every((t) => int(t, 0, duration)) &&
+  v[0] === 0 &&
+  v.at(-1) === duration &&
+  ascending(v)
+
+export function readSetup(v: unknown): Setup | null {
+  if (!isObj(v)) return null
+  const { source, videoId, minutes, offsets, sound, endSound, warmup } = v
+  if (
+    !isSource(source) ||
+    !(videoId === null || (str(videoId) && VIDEO_ID.test(videoId))) ||
+    !int(minutes, MIN_MINUTES, MAX_MINUTES) ||
+    !offsetsFor(offsets, minutes * 60) ||
+    !isBell(sound) ||
+    !isBell(endSound) ||
+    !int(warmup, 0, 3600) ||
+    !WARMUPS.includes(warmup)
+  )
+    return null
+  return {
+    source,
+    videoId,
+    minutes,
+    offsets,
+    sound,
+    endSound,
+    warmup,
+  }
+}
+
+function readPreset(v: unknown): Preset | null {
+  if (!isObj(v) || !str(v['id']) || !str(v['name']) || !v['name'].trim())
+    return null
+  const setup = readSetup(v['setup'])
+  return setup ? { id: v['id'], name: v['name'].trim(), setup } : null
+}
+
+function readVideo(v: unknown): Video | null {
+  if (!isObj(v)) return null
+  const { youtubeId, title, channel, durationSeconds, lastUsedAt } = v
+  if (
+    !str(youtubeId) ||
+    !VIDEO_ID.test(youtubeId) ||
+    typeof v['unavailable'] !== 'boolean' ||
+    !int(v['useCount'], 0, Number.MAX_SAFE_INTEGER) ||
+    !isDate(v['createdAt'])
+  )
+    return null
+  return {
+    youtubeId,
+    unavailable: v['unavailable'],
+    useCount: v['useCount'],
+    createdAt: v['createdAt'],
+    ...(str(title) ? { title } : {}),
+    ...(str(channel) ? { channel } : {}),
+    ...(int(durationSeconds, 1, 86_400) ? { durationSeconds } : {}),
+    ...(isDate(lastUsedAt) ? { lastUsedAt } : {}),
+  }
+}
+
+function readSession(v: unknown): Session | null {
+  if (!isObj(v)) return null
+  const { id, startedAt, plannedSeconds, satSeconds, completed, source } = v
+  const { warmupSeconds, bellSound, lastBellSound, bellOffsets, videoId } = v
+  if (
+    !str(id) ||
+    !isDate(startedAt) ||
+    !int(plannedSeconds, 1, 86_400) ||
+    !int(satSeconds, 0, plannedSeconds) ||
+    typeof completed !== 'boolean' ||
+    !isSource(source) ||
+    !int(warmupSeconds, 0, 3600) ||
+    !Array.isArray(bellOffsets) ||
+    !bellOffsets.every((t) => int(t, 0, plannedSeconds))
+  )
+    return null
+  return {
+    id,
+    startedAt,
+    plannedSeconds,
+    satSeconds,
+    completed,
+    source,
+    warmupSeconds,
+    bellOffsets,
+    ...(isBell(bellSound) ? { bellSound } : {}),
+    ...(isBell(lastBellSound) ? { lastBellSound } : {}),
+    ...(str(videoId) && VIDEO_ID.test(videoId) ? { videoId } : {}),
+  }
+}
+
+const list = <T>(v: unknown, read: (item: unknown) => T | null): T[] =>
+  Array.isArray(v) ? v.map(read).filter((item): item is T => item !== null) : []
+
+function readData(v: unknown): Data | null {
+  if (!isObj(v)) return null
+  const base = defaults()
+  return {
+    setup: readSetup(v['setup']) ?? base.setup,
+    volume: int(v['volume'], 0, 100) ? v['volume'] : base.volume,
+    theme: THEMES.find((t) => t === v['theme']) ?? base.theme,
+    presets: list(v['presets'], readPreset),
+    videos: list(v['videos'], readVideo),
+    sessions: list(v['sessions'], readSession),
+  }
+}
+
+function load(): Data {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw !== null) return readData(JSON.parse(raw)) ?? defaults()
+  } catch {
+    // unreadable storage falls back to the defaults
+  }
+  return defaults()
+}
+
+let data: Data = load()
+const listeners = new Set<() => void>()
+
+export const getData = () => data
+
+export function update(change: (current: Data) => Data) {
+  data = change(data)
+  localStorage.setItem(KEY, JSON.stringify(data))
+  for (const listener of listeners) listener()
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+export const useData = () => useSyncExternalStore(subscribe, getData)
+
+export function exportFile(current: Data): string {
+  const { presets, videos, sessions } = current
+  return JSON.stringify(
+    {
+      kind: FILE_KIND,
+      version: FILE_VERSION,
+      exportedAt: new Date().toISOString(),
+      presets,
+      videos,
+      sessions,
+    },
+    null,
+    2,
+  )
+}
+
+export interface ImportResult {
+  presets: number
+  videos: number
+  sessions: number
+}
+
+const mergeBy = <T>(current: T[], incoming: T[], key: (item: T) => string) => {
+  const known = new Set(current.map(key))
+  const added = incoming.filter((item) => !known.has(key(item)))
+  return { merged: [...current, ...added], added: added.length }
+}
+
+// Import merges: items already here are kept, new ones are added.
+export function importFile(
+  current: Data,
+  text: string,
+): { data: Data; result: ImportResult } {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new Error('This file is not valid JSON.')
+  }
+  if (!isObj(parsed) || parsed['kind'] !== FILE_KIND)
+    throw new Error('This file is not a Chill backup.')
+  if (parsed['version'] !== FILE_VERSION)
+    throw new Error('This backup comes from a newer version of Chill.')
+  const presets = mergeBy(
+    current.presets,
+    list(parsed['presets'], readPreset),
+    (p) => p.id,
+  )
+  const videos = mergeBy(
+    current.videos,
+    list(parsed['videos'], readVideo),
+    (v) => v.youtubeId,
+  )
+  const sessions = mergeBy(
+    current.sessions,
+    list(parsed['sessions'], readSession),
+    (s) => s.id,
+  )
+  return {
+    data: {
+      ...current,
+      presets: presets.merged,
+      videos: videos.merged,
+      sessions: sessions.merged.toSorted((a, b) =>
+        b.startedAt.localeCompare(a.startedAt),
+      ),
+    },
+    result: {
+      presets: presets.added,
+      videos: videos.added,
+      sessions: sessions.added,
+    },
+  }
+}
+
+export const sameSetup = (a: Setup, b: Setup) =>
+  a.source === b.source &&
+  a.videoId === b.videoId &&
+  a.minutes === b.minutes &&
+  a.sound === b.sound &&
+  a.endSound === b.endSound &&
+  a.warmup === b.warmup &&
+  a.offsets.length === b.offsets.length &&
+  a.offsets.every((t, i) => t === b.offsets[i])

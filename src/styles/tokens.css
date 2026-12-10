@@ -1,0 +1,70 @@
+/*
+ * All colours, borders, shadows, radii and type sizes live here.
+ * Surfaces are flat, in the manner of Braun: white panels with thin
+ * borders on warm grey. Text colours pass WCAG AAA (7:1) on --bg and
+ * --surface. The Rams colours and --control are for shapes only (3:1 or
+ * more), never for text.
+ */
+:root {
+  /* Rams colours: each one has one job. */
+  --orange: light-dark(#e2561d, #f07a45);
+  --green: light-dark(#4c8c5c, #7fc49a);
+  --blue: light-dark(#3b6ea8, #8fb3e0);
+  --yellow: light-dark(#a87a0a, #e2bd5a);
+
+  --bg: light-dark(#f2f1ee, #262624);
+  --ink: light-dark(#1f1f1e, #ebe9e4);
+  --muted: light-dark(#474644, #c4c2bc);
+  --line: light-dark(#e0deda, #403f3c);
+  --line-strong: light-dark(#cbc8c2, #55544f);
+  /* Edges of inputs, switches and sliders. */
+  --control: light-dark(#8d8a84, #8a8781);
+  /* Action and selection. */
+  --accent: var(--green);
+  --accent-text: light-dark(#1f1f1e, #ebe9e4);
+  /* A filled main button. The light green is a shade deeper than --green so
+     its off-white label passes WCAG AA (4.5:1). */
+  --accent-fill: light-dark(#437650, var(--green));
+  --on-accent: light-dark(#fbfaf8, #1f1f1e);
+  --face: light-dark(#fbfaf8, #2f2f2d);
+  --surface: light-dark(#fbfaf8, #2f2f2d);
+  --danger: light-dark(#84372a, #ecb4a7);
+  /* A finished session: the accent too. */
+  --done: var(--green);
+  /* Paused and informational states. */
+  --info: var(--blue);
+  --temple: var(--blue);
+  --bowl: var(--orange);
+  --wave: light-dark(#8a8884, #8f8d88);
+  --zen: var(--yellow);
+  --shadow-lg: light-dark(#1f1f1e26, #00000080);
+  --scrim: light-dark(#1f1f1e33, #00000066);
+  /* A panel: a thin border. */
+  --panel-edge: 0 0 0 1px var(--line);
+  /* A button: a firmer border and a hairline shadow. */
+  --button-edge: 0 0 0 1px var(--line-strong), 0 1px 1px var(--line);
+  /* A sheet or dialog above the page. */
+  --overlay-edge: 0 0 0 1px var(--line), 0 20px 50px var(--shadow-lg);
+  --r-xl: 10px;
+  --r-lg: 6px;
+  --r: 5px;
+  --r-sm: 3px;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 24px;
+  --text-display: 64px;
+  --text-display-lg: 76px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

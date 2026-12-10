@@ -1,0 +1,41 @@
+[tools]
+node = "24.21.0"
+
+[tasks.dev]
+description = "Run the development server"
+run = "vite"
+
+[tasks.build]
+description = "Type-check and build the app into dist"
+run = "tsc -b && vite build"
+
+[tasks.preview]
+description = "Serve the built app from dist"
+run = "vite preview"
+
+[tasks.typecheck]
+description = "Type-check the app and tooling"
+run = "tsc -b --pretty false"
+
+[tasks.lint]
+description = "Lint the source"
+run = "oxlint --type-aware src *.ts"
+
+[tasks.format]
+description = "Format the source"
+run = "oxfmt src *.ts package.json"
+
+[tasks.format-check]
+description = "Check the source formatting"
+run = "oxfmt --check src *.ts package.json"
+
+[tasks.test]
+description = "Run the tests"
+run = "vitest run"
+
+[tasks.check]
+description = "Run every check and build"
+run = "mise run typecheck && mise run lint && mise run format-check && mise run test && mise run build"
+
+[env]
+_.path = ["node_modules/.bin"]
