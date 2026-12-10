@@ -28,7 +28,16 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Chill, a calm meditation timer: a timer face reading 20:00 on a line of bells" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Apps that read the Twitter tags (Slack, X) get the square thumbnail;
+         the rest use the Open Graph banner above. -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Chill · A calm meditation timer" />
+    <meta
+      name="twitter:description"
+      content="Sit with bells or a YouTube video and keep a history of your sessions. Your data stays on your device."
+    />
+    <meta name="twitter:image" content="https://chill.jackcuthbert.dev/og-square.png" />
+    <meta name="twitter:image:alt" content="The Chill bell icon" />
   </head>
   <body>
     <div id="root"></div>

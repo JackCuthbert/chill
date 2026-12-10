@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  The square link preview, for apps that read the Twitter tags (Slack, X). To
+  update public/og-square.png, run `mise run dev`, open /docs/og-square.html
+  and screenshot the #banner element (600 x 600).
+  It loads the app's own font and styles so the type and colours match.
+-->
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <script type="module">
+      import '@fontsource-variable/cabin'
+      import '/src/styles/tokens.css'
+      import '/src/styles/base.css'
+    </script>
+    <style>
+      #banner {
+        width: 600px;
+        height: 600px;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 28px;
+        background: var(--bg);
+      }
+      svg {
+        width: 200px;
+        height: 200px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 84px;
+        font-weight: 600;
+        line-height: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="banner">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#437650" />
+            <g
+              transform="translate(6 6) scale(0.8333)"
+              fill="none"
+              stroke="#fbfaf8"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </g>
+          </svg>
+      <h1>Chill</h1>
+    </div>
+  </body>
+</html>
