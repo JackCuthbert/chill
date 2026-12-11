@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { AmbiencePlayer, mixIds } from './ambience'
 import { bellsCrossed, type BellSound } from './model'
 import type { VideoControl } from './player'
 import { playBell, stopBells } from './sounds'
@@ -12,6 +13,8 @@ export interface RunVideo {
   title: string
   channel: string
   seconds: number
+  // Set when bells play over the video, which then plays at this volume.
+  background?: { volume: number; fade: boolean }
 }
 
 export const MIN_SAVE_SECONDS = 60
@@ -56,7 +59,10 @@ export function useSession(
   video: RunVideo | null,
   control: VideoControl,
 ) {
-  const duration = video ? video.seconds : setup.minutes * 60
+  // A guided video sets the length and plays without bells. A background
+  // video plays under a bells session, looping for the length set.
+  const guided = video && !video.background ? video : null
+  const duration = guided ? guided.seconds : setup.minutes * 60
 
   const [phase, setPhase] = useState<Phase>('warmup')
   const [started, setStarted] = useState(false)
@@ -100,14 +106,14 @@ export function useSession(
   }
 
   const position = (now: number) =>
-    video ? Math.min(duration, Math.max(0, control.time())) : elapsedAt(now)
+    guided ? Math.min(duration, Math.max(0, control.time())) : elapsedAt(now)
 
   const finish = (completed: boolean, now: number) => {
     if (phaseRef.current === 'done') return
     const c = clock.current
     const e = phaseRef.current === 'warmup' ? 0 : position(now)
     // Rewinding can play more than the length; a session never records more than planned.
-    const satSeconds = Math.floor(video ? Math.min(c.played, duration) : e)
+    const satSeconds = Math.floor(guided ? Math.min(c.played, duration) : e)
     go('done')
     setElapsed(e)
     setSat(satSeconds)
@@ -120,15 +126,19 @@ export function useSession(
       completed,
       warmupSeconds: setup.warmup,
     }
+    const bells = {
+      bellSound: setup.sound,
+      lastBellSound: setup.endSound,
+      bellOffsets: setup.offsets,
+    }
     save(
-      video
-        ? { ...common, source: 'video', videoId: video.id, bellOffsets: [] }
+      guided
+        ? { ...common, source: 'video', videoId: guided.id, bellOffsets: [] }
         : {
             ...common,
             source: 'bells',
-            bellSound: setup.sound,
-            lastBellSound: setup.endSound,
-            bellOffsets: setup.offsets,
+            ...bells,
+            ...(video ? { videoId: video.id } : {}),
           },
     )
   }
@@ -139,8 +149,9 @@ export function useSession(
     c.startedAt = new Date().toISOString()
     setStarted(true)
     go('running')
-    if (video) {
+    if (guided) {
       c.tickAt = performance.now()
+      control.setVolume(setup.videoVolume)
       control.play()
     } else ring(0)
   }
@@ -154,7 +165,7 @@ export function useSession(
       else begin(c.warmupStart + setup.warmup * 1000)
       return
     }
-    if (video) {
+    if (guided) {
       if (phaseRef.current === 'done') return
       if (c.playing) c.played += (now - c.tickAt) / 1000
       c.tickAt = now
@@ -203,15 +214,20 @@ export function useSession(
   const end = () => {
     stopBells()
     finish(false, performance.now())
-    if (video) control.pause()
+    if (guided) control.pause()
   }
 
   const onPlayerState = useEffectEvent((state: number) => {
     clock.current.playing = state === PLAYER_STATE.PLAYING
-    setLoading(state === PLAYER_STATE.BUFFERING)
+    // The bells keep time under a background video, so only a guided video
+    // waits while it loads.
+    setLoading(guided !== null && state === PLAYER_STATE.BUFFERING)
     if (state === PLAYER_STATE.PLAYING) unhalt()
     else if (state === PLAYER_STATE.PAUSED) halt()
-    else if (state === PLAYER_STATE.ENDED && phaseRef.current !== 'warmup')
+    // A background video loops until the bells end the session.
+    else if (state === PLAYER_STATE.ENDED && !guided) {
+      if (phaseRef.current !== 'done') control.restart()
+    } else if (state === PLAYER_STATE.ENDED && phaseRef.current !== 'warmup')
       finish(true, performance.now())
   })
 
@@ -219,6 +235,47 @@ export function useSession(
     if (!video) return undefined
     return control.onState(onPlayerState)
   }, [video, control])
+
+  // The ambience fades in from Begin, dips while paused and fades out at the end.
+  const ambience = useRef<AmbiencePlayer | null>(null)
+  const startAmbience = useEffectEvent(() => {
+    // The sounds and a background video do not play together.
+    if (video || mixIds(setup.ambience).length === 0) return undefined
+    const player = new AmbiencePlayer()
+    ambience.current = player
+    void player.set(setup.ambience)
+    player.fade(1, 4)
+    return () => player.stop(0.5)
+  })
+  useEffect(() => startAmbience(), [])
+
+  // A background video fades in from Begin and out at the end, like the
+  // ambience, unless its fade is off; pausing pauses it.
+  const startBackground = useEffectEvent(() => {
+    if (!video?.background) return
+    const { volume: level, fade } = video.background
+    control.setVolume(fade ? 0 : level)
+    control.play()
+    if (fade) control.fade(level, 4)
+  })
+  useEffect(() => startBackground(), [])
+  const endBackground = useEffectEvent(() => {
+    if (!video?.background) return
+    if (video.background.fade) control.fade(0, 5, control.pause)
+    else control.pause()
+  })
+
+  useEffect(() => {
+    if (phase === 'done') endBackground()
+    const player = ambience.current
+    if (!player) return
+    if (phase === 'paused') player.fade(0, 1.5)
+    else if (phase === 'running') player.fade(1, 2)
+    else if (phase === 'done') {
+      player.stop(5)
+      ambience.current = null
+    }
+  }, [phase])
 
   const active = phase !== 'done'
 

@@ -26,6 +26,9 @@
      its off-white label passes WCAG AA (4.5:1). */
   --accent-fill: light-dark(#437650, var(--green));
   --on-accent: light-dark(#fbfaf8, #1f1f1e);
+  /* The app icon, as in favicon.svg, in both themes. */
+  --logo: #437650;
+  --on-logo: #fbfaf8;
   --face: light-dark(#fbfaf8, #2f2f2d);
   --surface: light-dark(#fbfaf8, #2f2f2d);
   --danger: light-dark(#84372a, #ecb4a7);

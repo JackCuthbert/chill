@@ -1,5 +1,8 @@
 /* buttons: flat, with a firm edge */
 .btn {
+  /* Links drawn as buttons too. */
+  color: inherit;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -54,7 +57,9 @@
   background: transparent;
   box-shadow: none;
 }
-.btn-ghost:not(:disabled):hover {
+.btn-ghost:not(:disabled):hover,
+/* A trigger stays lit while its popover is open. */
+.btn-ghost[data-popup-open] {
   color: var(--ink);
   background: var(--line);
 }
@@ -153,7 +158,7 @@
 }
 .field-value {
   font-size: var(--text-xl);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -180,6 +185,10 @@
   border-radius: var(--r);
   box-shadow: inset 0 0 0 1px var(--line-strong);
   transition: box-shadow 0.2s;
+}
+/* A field's own input fills its width. */
+.field > .input {
+  width: 100%;
 }
 .input:hover {
   box-shadow: inset 0 0 0 1px var(--control);
@@ -283,6 +292,26 @@
 .radios-cards .radio:has(input:checked) {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
+/* A preset just saved: one soft glow, once the view has slid in. */
+.radio-fresh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: fresh 1.6s var(--ease) 0.35s both;
+}
+@keyframes fresh {
+  0%,
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
 .radios-cards .radio:has(input:focus-visible) {
   outline-offset: 2px;
   border-radius: var(--r);
@@ -307,8 +336,10 @@
 .radios-cards .radio:has(input:checked) .radio-dot {
   box-shadow: 0 0 6px var(--accent);
 }
-/* a thumbnail card: text sits on a dark fade at the bottom of the picture */
-.radios-cards .radio-image {
+/* a thumbnail card: text sits on a dark fade at the bottom of the picture.
+   The Library's video cards look the same. */
+.radios-cards .radio-image,
+.video-card {
   align-content: end;
   aspect-ratio: 16 / 9;
   padding: 16px 40px 16px 16px;
@@ -318,7 +349,8 @@
   overflow: hidden;
   isolation: isolate;
 }
-.radios-cards .radio-image::before {
+.radios-cards .radio-image::before,
+.video-card::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -329,7 +361,8 @@
     rgb(0 0 0 / 0.8)
   );
 }
-.radios-cards .radio-image .radio-label {
+.radios-cards .radio-image .radio-label,
+.video-card-title {
   font-size: var(--text-lg);
   line-height: 1.35;
   display: -webkit-box;
@@ -337,37 +370,66 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.radios-cards .radio-image .radio-meta {
+.radios-cards .radio-image .radio-meta,
+.video-card-meta {
   color: rgb(255 255 255 / 0.85);
 }
-/* the ring sits outside the card, on the page, where a dark picture
-   cannot hide it */
-.radios-cards .radio-image:has(input:checked) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+/* Picked, a thumbnail card gets a green border that runs into an ear in
+   its top right corner, with a check in the ear. The border sits over the
+   picture's fade, which would darken it. */
+.radios-cards .radio-image:has(input:checked)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--accent-fill);
+  pointer-events: none;
 }
 .radios-cards .radio-image .radio-dot {
-  box-shadow: inset 0 0 0 1.5px #fff;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 .radios-cards .radio-image:has(input:checked) .radio-dot {
-  top: 12px;
-  right: 12px;
-  width: 24px;
-  height: 24px;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23437650' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
-    center / 14px no-repeat;
-  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-fill);
+  box-shadow: none;
+}
+.radios-cards .radio-image:has(input:checked) .radio-dot::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--on-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 .radios-cards .radio-wide {
   grid-column: 1 / -1;
 }
+/* Lifted off the panel it sits in: lighter in dark mode, darker in light. */
 .pattern-custom {
+  --custom-bg: color-mix(in srgb, var(--surface) 95%, light-dark(#000, #fff));
+  --ring: var(--custom-bg);
+  background: var(--custom-bg);
   position: relative;
   display: grid;
   gap: 4px;
   margin-top: 10px;
   padding: 12px 14px 14px;
+}
+.pattern-custom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 -4px;
 }
 .pattern-custom-title {
   font-weight: 600;
@@ -383,7 +445,7 @@
   width: 10px;
   height: 10px;
   margin-left: -5px;
-  background: var(--surface);
+  background: var(--custom-bg);
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
   border-top-left-radius: 4px;
@@ -784,7 +846,7 @@
   flex: 1;
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 700;
 }
 .sheet-body {
   flex: 1;
@@ -797,13 +859,19 @@
   padding: 14px 16px;
   border-top: 1px solid var(--line);
 }
-.sheet-body > .section {
+.sheet-body > *,
+.closing-bell {
   animation: rise 0.6s var(--ease) both;
 }
-.name-form {
+/* Save as preset: the name, then what the preset will hold */
+.preset-form {
   display: flex;
-  flex: 1;
-  gap: 8px;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+.preset-form .dialog-actions {
+  margin-top: 0;
 }
 .dialog {
   position: fixed;
@@ -827,7 +895,7 @@
 .dialog-title {
   margin: 0 0 6px;
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 700;
 }
 .dialog-text {
   margin: 0 0 20px;
@@ -870,6 +938,92 @@
   padding: 16px;
   color: var(--muted);
 }
-.row-media {
-  grid-template-columns: auto 1fr auto;
+
+/* The rows on the session menu, and the views they open */
+.drill-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 14px 16px 20px;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+div.drill-row {
+  cursor: auto;
+}
+.field + .drill-row,
+.drill-row + .drill-row {
+  border-top: 1px solid var(--line);
+}
+.drill-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.drill-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.drill-summary {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.drill-chevron {
+  flex: none;
+  color: var(--muted);
+}
+/* The Bell row's header: the options menu, then Play. */
+.field-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+}
+/* The closing bell's own label and Play, under the first bell's cards. */
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.field-sub {
+  margin: 20px 0 12px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.sheet-head:has(.drill-back) {
+  padding-left: 12px;
+}
+.sheet-body[data-drill] > * {
+  animation: drill 0.45s var(--ease) both;
+}
+.sheet-body[data-drill='out'] > * {
+  animation-name: drill-back;
+}
+/* A session type change: everything below Type remounts and slides in from
+   the side of the picked card. Type itself stays put. */
+.sheet-body[data-swap] > * + * {
+  animation: drill 0.45s var(--ease) both;
+}
+.sheet-body[data-swap='out'] > * + * {
+  animation-name: drill-back;
+}
+@keyframes drill {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes drill-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
 }

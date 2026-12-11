@@ -25,6 +25,7 @@ Chill ships in English, Italian and Japanese. Anyone can fix a translation or ad
 
 - On a first visit the app uses the first entry in `navigator.languages` that has a file, matched on the whole tag and then on its base language: `ja-JP` gives `ja`. With no match it uses English.
 - The language menu sits at the top right of the header on every page and hides with the header during a session. It lists each language by its own name, with the current one checked. On a phone it shows only its icon, beside the pages.
+- The Language section on the Settings page lists the same languages as cards. Its note says languages other than English are translated by AI and links to Help translate for the current language.
 - Picking a language saves it as `language` in the `chill` data. Until the user picks one, `language` is `'system'` and the app follows the browser.
 - `App` applies the language and sets `<html lang>` in a layout effect, the same way it applies the theme.
 - Help translate, at the bottom of the menu, opens GitHub's editor on the current language's file. Saving there forks the repository and opens a pull request. In English it opens `src/locales` instead, because editing `en.json` changes the source text.

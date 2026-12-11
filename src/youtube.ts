@@ -12,6 +12,7 @@ export interface YTPlayer {
   playVideo(): void
   pauseVideo(): void
   seekTo(seconds: number, allowSeekAhead: boolean): void
+  setVolume(volume: number): void
   cueVideoById(videoId: string): void
   getCurrentTime(): number
   getDuration(): number
@@ -60,6 +61,7 @@ export function loadYouTube(): Promise<YTNamespace> {
 }
 
 export const VIDEO_ID = /^[\w-]{11}$/
+export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`
 export const thumbnail = (id: string) =>
   `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
 

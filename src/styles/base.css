@@ -11,7 +11,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    400 var(--text-md) / 1.5 'Cabin Variable',
+    400 var(--text-md) / 1.5 'Nunito Variable',
     'Hiragino Sans',
     'Yu Gothic',
     'Noto Sans JP',

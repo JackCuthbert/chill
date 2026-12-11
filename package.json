@@ -5,7 +5,7 @@
   "type": "module",
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@fontsource-variable/cabin": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
     "i18next": "27.2.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",

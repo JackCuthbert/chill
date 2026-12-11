@@ -12,12 +12,12 @@ import {
 } from './model'
 import { cx } from './ui'
 
-const REMOVE_DISTANCE = 28
+const REMOVE_DISTANCE = 12
 
 interface Drag {
   index: number
   startY: number
-  removing: boolean
+  removing: 'up' | 'down' | null
 }
 
 const changedAt = (before: number[], after: number[]) =>
@@ -77,7 +77,7 @@ export function Timeline({
     }
     onSelect(index)
     setGhost(null)
-    setDrag({ index, startY: e.clientY, removing: false })
+    setDrag({ index, startY: e.clientY, removing: null })
     e.currentTarget.setPointerCapture(e.pointerId)
     e.currentTarget.focus({ preventScroll: true })
     e.preventDefault()
@@ -100,10 +100,11 @@ export function Timeline({
       onChange(next)
       onSelect(index)
     }
+    const dy = e.clientY - drag.startY
     setDrag({
       index,
       startY: drag.startY,
-      removing: e.clientY - drag.startY > REMOVE_DISTANCE,
+      removing: Math.abs(dy) <= REMOVE_DISTANCE ? null : dy < 0 ? 'up' : 'down',
     })
   }
 
@@ -183,7 +184,13 @@ export function Timeline({
         <span className="chill-track-ghost" style={{ left: percent(ghost) }} />
       )}
       {tipAt === undefined ? null : (
-        <span className="chill-track-tip" style={{ left: percent(tipAt) }}>
+        <span
+          className={cx(
+            'chill-track-tip',
+            drag?.removing === 'up' && 'chill-track-tip-below',
+          )}
+          style={{ left: percent(tipAt) }}
+        >
           {drag?.removing ? t('common.remove') : formatClock(tipAt)}
         </span>
       )}
@@ -204,8 +211,8 @@ export function Timeline({
               index === selected && 'chill-track-bell-selected',
               index === drag?.index && 'chill-track-bell-drag',
               index === drag?.index &&
-                drag.removing &&
-                'chill-track-bell-removing',
+                drag.removing !== null &&
+                `chill-track-bell-removing chill-track-bell-removing-${drag.removing}`,
             )}
             style={{ left: percent(at) }}
             aria-label={t('timeline.bellAt', {

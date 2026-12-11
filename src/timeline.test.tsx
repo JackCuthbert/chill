@@ -41,4 +41,22 @@ describe('Timeline', () => {
     expect(bells()).not.toContain(dragged)
     expect(track.querySelector('.chill-track-tip')).toBeNull()
   })
+
+  it('removes a bell dragged up off the line', () => {
+    render(<Harness />)
+    const track = screen.getByRole('group')
+    track.setPointerCapture = () => {}
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 300, 58),
+    )
+    const bells = () => [...track.querySelectorAll('[data-bell]')]
+    const dragged = bells()[1]
+    if (!dragged) throw new Error('no bell')
+
+    fireEvent.pointerDown(dragged, { clientX: 100, clientY: 30 })
+    fireEvent.pointerMove(track, { clientX: 100, clientY: 5 })
+    fireEvent.pointerUp(track)
+
+    expect(bells()).toHaveLength(3)
+  })
 })
