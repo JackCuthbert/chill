@@ -1,6 +1,6 @@
 # Translations
 
-All of Chill's text comes from translation files, so it can be shown in more than one language. English is the only one so far. Anyone can add a language through a GitHub pull request.
+Chill ships in English and Japanese. Anyone can fix a translation or add a language through a GitHub pull request.
 
 ## How text gets on screen
 
@@ -8,7 +8,7 @@ All of Chill's text comes from translation files, so it can be shown in more tha
 - Components call `useTranslation()`. Code outside components, such as `model.ts` and `store.ts`, calls `i18n.t` from `src/i18n.ts`.
 - Keys are typed from `en.json` in `src/i18next.d.ts`, so an unknown key fails the type check.
 - Values go in `{{ }}`, such as `{{n}} min`. Text with links uses `Trans` with named tags, such as `<site>` and `<title>`. Do not name a tag after an HTML element that has no content, such as `link`: react-i18next then drops its text.
-- Plural keys end in `_one` and `_other`.
+- Plural keys end in `_one` or `_other`, as each language needs: Japanese uses only `_other`.
 - Dates and times use the current language.
 - Bell names, starter preset names and backup import errors are translated. Starter presets get their names when the app first runs, so presets a user already has keep their names.
 - `index.html` and the README stay in English.
@@ -16,7 +16,8 @@ All of Chill's text comes from translation files, so it can be shown in more tha
 ## Language files
 
 - Each file in `src/locales` is a language, named by its code. `import.meta.glob` bundles every file, so a new file is a new language: the app and the menu find it on their own.
-- Each file has a `language` key holding the language's own name, such as `English`. The menu shows that name.
+- Each file has a `language` key holding the language's own name, such as `日本語`. The menu shows that name.
+- Add every new key to every file. `src/i18n.test.ts` fails when a file lacks a key that `en.json` has, or has one that `en.json` lacks.
 - A key missing at run time shows in English.
 - `src/locales/README.md` tells contributors how to fix a file or add a language.
 

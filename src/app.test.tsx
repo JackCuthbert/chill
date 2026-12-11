@@ -64,4 +64,19 @@ describe('App', () => {
         .getAttribute('href'),
     ).toBe('https://github.com/JackCuthbert/chill/tree/main/src/locales')
   })
+
+  it('switches to Japanese from the language menu', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Language: English' }))
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: '日本語' }),
+    )
+    expect(await screen.findByRole('button', { name: 'はじめる' })).toBeTruthy()
+    expect(document.documentElement.lang).toBe('ja')
+    fireEvent.click(screen.getByRole('button', { name: '言語：日本語' }))
+    fireEvent.click(
+      await screen.findByRole('menuitemradio', { name: 'English' }),
+    )
+    expect(await screen.findByRole('button', { name: 'Begin' })).toBeTruthy()
+  })
 })

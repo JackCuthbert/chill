@@ -12,6 +12,9 @@ body {
   color: var(--ink);
   font:
     400 var(--text-md) / 1.5 'Cabin Variable',
+    'Hiragino Sans',
+    'Yu Gothic',
+    'Noto Sans JP',
     ui-sans-serif,
     system-ui,
     -apple-system,
