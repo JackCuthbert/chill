@@ -27,8 +27,6 @@ import {
 } from './store'
 import { Button, Confirm, cx, Note } from './ui'
 
-export type SitState = 'setup' | 'running' | 'paused' | 'done'
-
 function blockedReason(setup: Setup, video: Video | undefined) {
   if (setup.source === 'bells') return undefined
   if (!video) return 'Pick a video'
@@ -176,13 +174,13 @@ function Running({
   video: RunVideo | null
   control: VideoControl
   clock: RefObject<StageClock>
-  onState: (state: SitState) => void
+  onState: (state: StageMode) => void
   onDone: () => void
   onAgain: () => void
 }) {
   const run = useSession(setup, volume, video, control)
   const duration = video ? video.seconds : setup.minutes * 60
-  const state: SitState =
+  const state: StageMode =
     run.phase === 'warmup' || run.phase === 'running' ? 'running' : run.phase
   const report = useEffectEvent(onState)
   useEffect(() => report(state), [state])
@@ -204,7 +202,6 @@ function Running({
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const mode: StageMode = state
   const complete = run.phase === 'done' && run.sat >= duration
   const time =
     run.phase === 'warmup'
@@ -226,7 +223,7 @@ function Running({
   return (
     <>
       <Stage
-        mode={mode}
+        mode={state}
         time={time}
         {...(sub ? { sub } : {})}
         progress={
@@ -287,7 +284,7 @@ export function Sit({
   onState,
   away,
 }: {
-  onState: (state: SitState) => void
+  onState: (state: StageMode) => void
   away: boolean
 }) {
   const { setup, presets, videos, volume } = useData()
