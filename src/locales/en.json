@@ -7,6 +7,10 @@
     "history": "History",
     "settings": "Settings"
   },
+  "languageMenu": {
+    "label": "Language: {{name}}",
+    "help": "Help translate"
+  },
   "common": {
     "cancel": "Cancel",
     "close": "Close",
@@ -23,13 +27,21 @@
     "videoLine": "Video · {{title}}"
   },
   "bells": {
-    "temple": { "name": "Temple Bell", "short": "Temple", "tone": "Low tone" },
+    "temple": {
+      "name": "Temple Bell",
+      "short": "Temple",
+      "tone": "Low tone"
+    },
     "bowl": {
       "name": "Singing Bowl",
       "short": "Singing Bowl",
       "tone": "Medium tone"
     },
-    "zen": { "name": "Zen Bell", "short": "Zen", "tone": "High tone" }
+    "zen": {
+      "name": "Zen Bell",
+      "short": "Zen",
+      "tone": "High tone"
+    }
   },
   "seeds": {
     "afternoon": "Afternoon sit",

@@ -1,6 +1,6 @@
 # Translations
 
-All of Chill's text comes from translation files, so it can be shown in more than one language. English is the only one so far.
+All of Chill's text comes from translation files, so it can be shown in more than one language. English is the only one so far. Anyone can add a language through a GitHub pull request.
 
 ## How text gets on screen
 
@@ -15,12 +15,15 @@ All of Chill's text comes from translation files, so it can be shown in more tha
 
 ## Language files
 
-- Each file in `src/locales` is a language, named by its code. `import.meta.glob` bundles every file, so a new file is a new language: the app finds it on its own.
-- Each file has a `language` key holding the language's own name, such as `English`.
+- Each file in `src/locales` is a language, named by its code. `import.meta.glob` bundles every file, so a new file is a new language: the app and the menu find it on their own.
+- Each file has a `language` key holding the language's own name, such as `English`. The menu shows that name.
 - A key missing at run time shows in English.
+- `src/locales/README.md` tells contributors how to fix a file or add a language.
 
 ## Choosing a language
 
 - On a first visit the app uses the first entry in `navigator.languages` that has a file, matched on the whole tag and then on its base language: `ja-JP` gives `ja`. With no match it uses English.
-- The language is saved as `language` in the `chill` data. While it is `'system'`, the app follows the browser.
+- The language menu sits at the top right of the header on every page and hides with the header during a session. It lists each language by its own name, with the current one checked. On narrow screens it shows only its icon.
+- Picking a language saves it as `language` in the `chill` data. Until the user picks one, `language` is `'system'` and the app follows the browser.
 - `App` applies the language and sets `<html lang>` in a layout effect, the same way it applies the theme.
+- Help translate, at the bottom of the menu, opens GitHub's editor on the current language's file. Saving there forks the repository and opens a pull request. In English it opens `src/locales` instead, because editing `en.json` changes the source text.

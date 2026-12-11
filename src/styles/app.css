@@ -52,6 +52,58 @@ nav button[aria-current='page'] {
   font-weight: 600;
   background: var(--bg);
 }
+/* the language menu, quiet at the right of the header */
+.language-trigger {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.language-trigger:hover {
+  color: var(--ink);
+}
+/* Open, the trigger looks like the nav beside it. */
+.language-trigger[data-popup-open] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--panel-edge);
+}
+.popover.language-menu {
+  width: max-content;
+  padding: 4px;
+}
+.language-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+.language-item[data-highlighted] {
+  background: var(--bg);
+}
+.language-check[data-unchecked] {
+  visibility: hidden;
+}
+.language-separator {
+  margin: 4px 0;
+  border-top: 1px solid var(--line);
+}
 .app:is([data-state='running'], [data-state='paused']) header {
   opacity: 0;
   transform: translateY(-16px);
@@ -709,6 +761,15 @@ nav button[aria-current='page'] {
   }
   header nav {
     grid-column: 1;
+  }
+  /* Only the icon, in the top corner, so the menu does not push the nav down. */
+  .language-trigger {
+    position: absolute;
+    top: 14px;
+    right: 8px;
+  }
+  .language-name {
+    display: none;
   }
 }
 
