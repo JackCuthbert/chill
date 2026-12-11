@@ -50,6 +50,8 @@ Run `mise run check` before you deliver. Format with `mise run format`. Do not u
 
 ## Deploy
 
+Every pull request runs `.github/workflows/check.yml`, which runs `mise run check`.
+
 Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check`, then publishes `dist` to GitHub Pages. `public/CNAME` sets the domain, `chill.jackcuthbert.dev`. The DNS for that name needs a `CNAME` record pointing at `jackcuthbert.github.io`.
 
 ## Repository
