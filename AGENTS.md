@@ -45,6 +45,7 @@ Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check
 
 - `origin` is GitHub, `git@github.com:JackCuthbert/chill.git`. The repository uses SHA-256 object IDs.
 - `forgejo` is the old Forgejo copy. It holds the SHA-1 history and is no longer pushed to.
+- `LICENSE` is the MIT License with the Commons Clause: anyone may use, change and share the code, but not sell it. The sounds in `public/sounds` keep their own licences. The Licence section in Settings states it; keep the two in step.
 
 ## Documentation
 

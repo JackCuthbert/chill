@@ -222,6 +222,8 @@
     "privacyLocal": "Everything stays on your device. Your presets, library and history are saved in this browser and nowhere else. There are no accounts, no analytics and no tracking.",
     "privacyYouTube": "YouTube is the one exception. When you add or play a video, your browser loads its title, thumbnail and player straight from YouTube, and YouTube's own privacy policy applies. Bell sessions never leave your device.",
     "privacyClear": "Clearing this site's data in your browser wipes everything, so use Backup if you want a copy or want to move to another browser.",
+    "licenceTitle": "Licence",
+    "licence": "Chill's code is free to use, change and share under the <licence>MIT License with the Commons Clause</licence>, but no one may sell it. A tool for wellbeing should be free for anyone who needs it.",
     "sounds": "Sounds",
     "credit": "<title>{{title}}</title> by {{by}} on Freesound · <license>{{license}}</license>"
   }

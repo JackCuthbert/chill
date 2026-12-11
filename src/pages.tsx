@@ -544,6 +544,25 @@ export function Settings() {
           <p>{t('settings.privacyClear')}</p>
         </Panel>
       </Section>
+      <Section title={t('settings.licenceTitle')}>
+        <Panel className="prose">
+          <p>
+            <Trans
+              i18nKey="settings.licence"
+              components={{
+                licence: (
+                  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+                  <a
+                    href="https://github.com/JackCuthbert/chill/blob/main/LICENSE"
+                    target="_blank"
+                    rel="noreferrer"
+                  />
+                ),
+              }}
+            />
+          </p>
+        </Panel>
+      </Section>
       <Section title={t('settings.sounds')}>
         <Panel>
           {CREDITS.map((c) => (

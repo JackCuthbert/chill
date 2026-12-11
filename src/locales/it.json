@@ -229,6 +229,8 @@
     "privacyLocal": "Tutto resta sul tuo dispositivo. Preimpostazioni, libreria e cronologia sono salvate in questo browser e da nessun'altra parte. Niente account, niente statistiche e nessun tracciamento.",
     "privacyYouTube": "YouTube è l'unica eccezione. Quando aggiungi o riproduci un video, il browser carica titolo, miniatura e lettore direttamente da YouTube, e si applica l'informativa sulla privacy di YouTube. Le sessioni con le campane non lasciano mai il tuo dispositivo.",
     "privacyClear": "Cancellare i dati di questo sito nel browser elimina tutto: usa Backup se vuoi una copia o passare a un altro browser.",
+    "licenceTitle": "Licenza",
+    "licence": "Il codice di Chill si può usare, modificare e condividere liberamente con la <licence>licenza MIT con Commons Clause</licence>, ma nessuno può venderlo. Uno strumento per il benessere dovrebbe essere gratuito per chiunque ne abbia bisogno.",
     "sounds": "Suoni",
     "credit": "<title>{{title}}</title> di {{by}} su Freesound · <license>{{license}}</license>"
   }
