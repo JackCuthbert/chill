@@ -1,6 +1,7 @@
 {
   "name": "chill",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "dependencies": {
     "@base-ui/react": "1.9.0",

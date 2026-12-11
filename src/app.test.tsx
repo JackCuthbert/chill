@@ -48,6 +48,11 @@ describe('App', () => {
       screen.getByRole('link', { name: 'Jack Cuthbert' }).getAttribute('href'),
     ).toBe('https://jackcuthbert.dev')
     expect(screen.getByRole('link', { name: 'Bell 1' })).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: 'MIT License with the Commons Clause' })
+        .getAttribute('href'),
+    ).toBe('https://github.com/JackCuthbert/chill/blob/main/LICENSE')
   })
 
   it('offers the languages and a link to help translate', async () => {
