@@ -123,7 +123,8 @@ function RunBar({
         <span className="run-info">
           {video ? (
             <>
-              Video <b>{video.title}</b> · {video.channel}
+              <b className="run-info-line">{video.title}</b>
+              <span className="run-info-line">{video.channel}</span>
             </>
           ) : started ? (
             <>

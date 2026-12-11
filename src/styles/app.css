@@ -346,8 +346,11 @@ nav button[aria-current='page'] {
   pointer-events: auto;
   transition-delay: 0.3s;
 }
+/* minmax(0, …) lets a long video title shrink to its ellipsis instead of
+   widening the bar. */
 .run-bar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .run-line {
@@ -420,18 +423,32 @@ nav button[aria-current='page'] {
   display: inline-flex;
   visibility: hidden;
 }
+/* Long text takes at most half the row and two lines, then ends in an
+   ellipsis. The auto margin keeps the buttons at the end. */
 .run-info {
   flex: 1;
   min-width: 0;
+  max-width: 50%;
+  margin-right: auto;
+  padding-right: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: var(--text-xs);
   color: var(--muted);
 }
 .run-info b {
   font-weight: 600;
   color: var(--ink);
+}
+/* A video shows its title, then its channel, each on one line. */
+.run-info-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Resume stands out so a paused sit is easy to pick up again. */
 .run-row .run-resume,
@@ -444,12 +461,12 @@ nav button[aria-current='page'] {
 .chill-yt {
   position: absolute;
   left: 24px;
-  bottom: 24px;
+  top: 24px;
   z-index: 6;
   width: 320px;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(-24px);
   pointer-events: none;
   background: var(--surface);
   border-radius: var(--r-lg);
@@ -458,10 +475,14 @@ nav button[aria-current='page'] {
     opacity 0.35s ease,
     transform 0.6s var(--ease);
 }
+/* Faded so it does not pull focus from the sit; full strength on hover. */
 .chill-yt[data-live] {
-  opacity: 1;
+  opacity: 0.4;
   transform: none;
   pointer-events: auto;
+}
+.chill-yt[data-live]:is(:hover, :focus-within) {
+  opacity: 1;
 }
 .chill-yt-screen {
   aspect-ratio: 16 / 9;
