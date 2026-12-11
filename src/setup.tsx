@@ -310,29 +310,6 @@ export function SetupSheet({
 
               {/* keyed so the section animates in again when the type changes */}
               <Section title="Session" key={setup.source}>
-                {setup.source === 'video' ? (
-                  usable.length === 0 ? (
-                    <SkeletonEmpty title="No videos yet">
-                      Add one on the Library page.
-                    </SkeletonEmpty>
-                  ) : (
-                    <RadioList
-                      layout="cards"
-                      wide
-                      label="Video"
-                      value={setup.videoId}
-                      options={usable.map((v) => ({
-                        value: v.youtubeId,
-                        image: `https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`,
-                        label: v.title ?? v.youtubeId,
-                        meta: v.durationSeconds
-                          ? formatClock(v.durationSeconds)
-                          : 'Length not known yet',
-                      }))}
-                      onChange={(videoId) => change({ videoId })}
-                    />
-                  )
-                ) : null}
                 <Panel>
                   {setup.source === 'bells' ? (
                     <Field label="Length" value={`${setup.minutes} min`}>
@@ -357,6 +334,31 @@ export function SetupSheet({
                   </Field>
                 </Panel>
               </Section>
+              {setup.source === 'video' ? (
+                <Section title="Video">
+                  {usable.length === 0 ? (
+                    <SkeletonEmpty title="No videos yet">
+                      Add one on the Library page.
+                    </SkeletonEmpty>
+                  ) : (
+                    <RadioList
+                      layout="cards"
+                      wide
+                      label="Video"
+                      value={setup.videoId}
+                      options={usable.map((v) => ({
+                        value: v.youtubeId,
+                        image: `https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`,
+                        label: v.title ?? v.youtubeId,
+                        meta: v.durationSeconds
+                          ? formatClock(v.durationSeconds)
+                          : 'Length not known yet',
+                      }))}
+                      onChange={(videoId) => change({ videoId })}
+                    />
+                  )}
+                </Section>
+              ) : null}
 
               {setup.source === 'bells' ? (
                 <>
