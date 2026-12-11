@@ -1,6 +1,6 @@
 # Translations
 
-Each file in this folder is one language, named by its language code: `en.json` is English and `ja.json` is Japanese. The app finds every file here on its own.
+Each file in this folder is one language, named by its language code: `en.json` is English, `it.json` is Italian and `ja.json` is Japanese. The app finds every file here on its own.
 
 ## Fix a translation
 
@@ -12,7 +12,7 @@ Keep anything inside `{{ }}` as it is: the app puts a number or a name there. Ke
 
 1. Copy `en.json` to a new file named by the language code, such as `fr.json` or `pt-BR.json`.
 2. Set `language` to the language's name in that language, such as `Français`.
-3. Translate the rest. Any key you leave out shows in English.
+3. Translate every key. The checks on the pull request fail if one is missing.
 4. Open a pull request.
 
 Keys that end in `_one` and `_other` are plural forms. Write the forms your language uses, as listed in [the i18next plural guide](https://www.i18next.com/translation-function/plurals).

@@ -1,6 +1,6 @@
 # Translations
 
-Chill ships in English and Japanese. Anyone can fix a translation or add a language through a GitHub pull request.
+Chill ships in English, Italian and Japanese. Anyone can fix a translation or add a language through a GitHub pull request.
 
 ## How text gets on screen
 
@@ -8,7 +8,7 @@ Chill ships in English and Japanese. Anyone can fix a translation or add a langu
 - Components call `useTranslation()`. Code outside components, such as `model.ts` and `store.ts`, calls `i18n.t` from `src/i18n.ts`.
 - Keys are typed from `en.json` in `src/i18next.d.ts`, so an unknown key fails the type check.
 - Values go in `{{ }}`, such as `{{n}} min`. Text with links uses `Trans` with named tags, such as `<site>` and `<title>`. Do not name a tag after an HTML element that has no content, such as `link`: react-i18next then drops its text.
-- Plural keys end in `_one` or `_other`, as each language needs: Japanese uses only `_other`.
+- Plural keys end in `_one`, `_many` or `_other`, as each language needs: Italian uses all three, Japanese only `_other`.
 - Dates and times use the current language.
 - Bell names, starter preset names and backup import errors are translated. Starter presets get their names when the app first runs, so presets a user already has keep their names.
 - `index.html` and the README stay in English.
