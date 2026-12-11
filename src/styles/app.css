@@ -97,6 +97,10 @@ nav button[aria-current='page'] {
 .language-item[data-highlighted] {
   background: var(--bg);
 }
+/* A flex box, so the tick centres on the label instead of its baseline. */
+.language-check {
+  display: flex;
+}
 .language-check[data-unchecked] {
   visibility: hidden;
 }
