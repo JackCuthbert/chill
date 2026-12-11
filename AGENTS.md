@@ -2,31 +2,15 @@
 
 Chill is a meditation timer that runs in the browser. It has no server: all data lives in browser storage.
 
-## Features
+## Docs
 
-- **Sit:** a timed session with bells at set times, or a session that plays a YouTube video from the library. The Filter button above the videos finds them by title, channel or rough length.
-- **Presets:** saved session settings, in the session sheet. Pick one to use it; rename or delete the one in use.
-- **Library:** YouTube videos to play during a session. The title and channel fill in when a video is added; the length fills in the first time it loads.
-- **History:** sessions of a minute or more, with daily, weekly and monthly totals.
-- **Settings:** the theme, Backup, what the app is with a link to the GitHub repository, who designed it, how it uses data and where the bell sounds come from with their licences. The credits list in `src/pages.tsx` must match `public/sounds/CREDITS.md`.
-- **Backup:** the Backup button on the Settings page opens Import and Export. Export writes presets, library and history to one JSON file. Import merges a file: it adds new items and keeps what is already in the browser.
+`docs/` describes the app as it is now. It is a living document: when a change alters what the app does or how it works, update the matching doc in the same change. Read the doc for the area you are working on before you change it.
 
-All data lives in `localStorage` under the key `chill`. The bell sounds and their credits are in `public/sounds`.
-
-## Icons and meta tags
-
-- `public/favicon.svg` is the Lucide bell on the light accent green. `public/apple-touch-icon.png` is the same icon as a 180px square.
-- `public/og.png` is the 1200 x 630 link preview banner. Its source is `docs/og-banner.html`: open it in a browser and screenshot the `#banner` element.
-- `public/og-square.png` is the 600 x 600 square preview for apps that read the Twitter tags, such as Slack and X. Its source is `docs/og-square.html`.
-- `index.html` holds the title, description, canonical URL, theme colours and Open Graph tags, all for `https://chill.jackcuthbert.dev/`.
-
-## Design
-
-- The typeface is Cabin, from `@fontsource-variable/cabin`, imported in `src/main.tsx` and set in `src/styles/base.css`. Its lightest weight is 400.
-- `src/styles/tokens.css` holds every colour, border, shadow, radius and type size, for light and dark mode. Change the look there. Surfaces are flat: white panels with thin borders on warm grey.
-- `src/ui.tsx` holds the shared components: buttons, panels, rows, radio lists and cards, sliders, steppers, switches, inputs, notes and dialogs. `src/styles/components.css` styles them.
-- `src/styles/app.css` holds the layout of the pages, the stage and the bell timeline.
-- The four Rams colours each have one job: green for actions, selection and finished sessions, blue for paused and informational states, and orange and yellow for the bells. The bells use blue, orange and yellow. These colours mark shapes only; text stays charcoal or off-white.
+| Doc | What it covers |
+|---|---|
+| [`docs/features.md`](docs/features.md) | What each page and feature does, and where data is kept |
+| [`docs/design.md`](docs/design.md) | Typeface, design tokens, shared components and colour roles |
+| [`docs/icons.md`](docs/icons.md) | Icons, link previews, meta tags and README screenshots |
 
 ## Tasks
 
@@ -61,4 +45,7 @@ Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check
 
 ## Documentation
 
-Keep `README.md` to a screenshot, a short description and a collapsed Screenshots section. The section's images are in `docs/screenshots`, taken at 1440 x 900 at 2x with sample data. Put everything an agent needs in this file. Docs describe what the app does now.
+- Describe the app in `docs/`, and add a row to the table above for each new doc. Docs describe how the app works now, not its history or the reasons for past choices.
+- Design specs and implementation plans, such as those under `docs/superpowers`, exist only while a change is planned and built. Delete them before the pull request merges, and record how the app works in `docs/`.
+- Keep this file to agent rules: tasks, checks, deploy, repository and docs.
+- Keep `README.md` to a screenshot, a short description and a collapsed Screenshots section.
