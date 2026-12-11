@@ -363,8 +363,58 @@
   grid-column: 1 / -1;
 }
 .pattern-custom {
+  position: relative;
   display: grid;
   gap: 4px;
+  margin-top: 10px;
+  padding: 12px 14px 14px;
+}
+.pattern-custom-title {
+  font-weight: 600;
+}
+/* A notch on the top edge points up at the Custom card, which is the last
+   card: in the left column when there is an odd number of cards, else the
+   right. */
+.pattern-custom::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 25%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-top-left-radius: 4px;
+  transform: rotate(45deg);
+}
+.radios-cards:has(> .radio:last-child:nth-child(even))
+  + .pattern-editor
+  .pattern-custom::before {
+  left: 75%;
+}
+/* The custom editor grows open from no height, and shrinks closed. Its
+   panel's margin sets the gap, so a closed editor takes no space. */
+.section > .pattern-editor {
+  margin-top: 0;
+}
+.pattern-editor {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s var(--ease),
+    opacity 0.5s var(--ease);
+}
+.pattern-editor:not([inert]) {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.pattern-editor > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 1px;
 }
 .radios-cards .pattern-preview {
   width: auto;
@@ -422,6 +472,63 @@
 }
 .radio:has(input:checked) .pattern-preview i {
   background: var(--accent);
+}
+/* The Custom card's preview: one bell drops in and is dragged off, another
+   is added, moved and removed. */
+.pattern-mini-add {
+  left: 30%;
+  animation: mini-add 6s var(--ease) infinite;
+}
+.pattern-mini-move {
+  left: 55%;
+  animation: mini-move 6s var(--ease) infinite;
+}
+@keyframes mini-add {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  16%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes mini-move {
+  0%,
+  28% {
+    left: 55%;
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  36% {
+    left: 55%;
+    opacity: 1;
+    transform: none;
+  }
+  50%,
+  80% {
+    left: 78%;
+    opacity: 1;
+    transform: none;
+  }
+  90%,
+  100% {
+    left: 78%;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pattern-mini i {
+    animation: none;
+  }
 }
 
 /* empty state: placeholder cards fading into the page, message on top */

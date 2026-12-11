@@ -61,6 +61,7 @@
   },
   "timeline": {
     "label": "Sequenza delle campane",
+    "title": "Sequenza",
     "bellAt": "{{bell}} a {{time}}"
   },
   "sit": {
