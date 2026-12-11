@@ -6,6 +6,7 @@ describe('detect', () => {
   it('picks the first browser language that has a file', () => {
     expect(detect(['fr-FR', 'ja-JP'])).toBe('ja')
     expect(detect(['ja'])).toBe('ja')
+    expect(detect(['it-CH', 'en'])).toBe('it')
     expect(detect(['EN-gb', 'ja'])).toBe('en')
   })
 
@@ -37,12 +38,12 @@ describe('language files', () => {
     },
   )
 
-  it('ja.json has every key', () => {
-    const japanese = new Set(keys(files['./locales/ja.json']!.default))
-    expect([...english].filter((k) => !japanese.has(k))).toEqual([])
+  it.each(Object.entries(files))('%s has every key', (_, file) => {
+    const own = new Set(keys(file.default))
+    expect([...english].filter((k) => !own.has(k))).toEqual([])
   })
 
   it('finds every file', () => {
-    expect(LANGUAGES).toEqual(['en', 'ja'])
+    expect(LANGUAGES).toEqual(['en', 'it', 'ja'])
   })
 })
