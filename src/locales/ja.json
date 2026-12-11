@@ -61,6 +61,7 @@
   },
   "timeline": {
     "label": "ベルのタイムライン",
+    "title": "タイムライン",
     "bellAt": "{{time}}に{{bell}}"
   },
   "sit": {

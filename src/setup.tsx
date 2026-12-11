@@ -571,23 +571,17 @@ export function SetupSheet({
                         {
                           value: CUSTOM,
                           label: t('setup.custom'),
-                          wide: true,
+                          // A small editor at work: bells are added, moved
+                          // and removed between the fixed start and end.
                           extra: (
-                            <span className="pattern-custom">
-                              <Timeline
-                                duration={duration}
-                                offsets={setup.offsets}
-                                sound={setup.sound}
-                                endSound={setup.endSound}
-                                selected={selected}
-                                onSelect={setSelected}
-                                onChange={(offsets) => change({ offsets })}
-                              />
-                              <span className="radio-meta">
-                                {t('setup.customHelp', {
-                                  count: setup.offsets.length,
-                                })}
-                              </span>
+                            <span
+                              className="pattern-preview pattern-mini"
+                              aria-hidden="true"
+                            >
+                              <i style={{ left: '0%' }} />
+                              <i style={{ left: '100%' }} />
+                              <i className="pattern-mini-add" />
+                              <i className="pattern-mini-move" />
                             </span>
                           ),
                         },
@@ -603,6 +597,30 @@ export function SetupSheet({
                         change({ offsets: placeBells(duration, picked.value) })
                       }}
                     />
+                    {/* Opens when Custom is picked; inert while closed. */}
+                    <div className="pattern-editor" inert={!custom}>
+                      <div>
+                        <Panel className="pattern-custom">
+                          <span className="pattern-custom-title">
+                            {t('timeline.title')}
+                          </span>
+                          <Timeline
+                            duration={duration}
+                            offsets={setup.offsets}
+                            sound={setup.sound}
+                            endSound={setup.endSound}
+                            selected={selected}
+                            onSelect={setSelected}
+                            onChange={(offsets) => change({ offsets })}
+                          />
+                          <span className="radio-meta">
+                            {t('setup.customHelp', {
+                              count: setup.offsets.length,
+                            })}
+                          </span>
+                        </Panel>
+                      </div>
+                    </div>
                   </Section>
                   <Section
                     title={t('setup.bell')}

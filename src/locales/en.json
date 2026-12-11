@@ -61,6 +61,7 @@
   },
   "timeline": {
     "label": "Bell timeline",
+    "title": "Timeline",
     "bellAt": "{{bell}} at {{time}}"
   },
   "sit": {
