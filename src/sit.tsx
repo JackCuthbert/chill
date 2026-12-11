@@ -7,7 +7,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { BELLS, formatClock } from './model'
+import { useTranslation } from 'react-i18next'
+import i18n from './i18n'
+import { bellName, formatClock } from './model'
 import { Player, VideoControl, type VideoMeta } from './player'
 import {
   bellKind,
@@ -29,9 +31,9 @@ import { Button, Confirm, cx, Note } from './ui'
 
 function blockedReason(setup: Setup, video: Video | undefined) {
   if (setup.source === 'bells') return undefined
-  if (!video) return 'Pick a video'
-  if (video.unavailable) return 'This video is unavailable'
-  if (!video.durationSeconds) return 'Waiting for the video length'
+  if (!video) return i18n.t('sit.pickVideo')
+  if (video.unavailable) return i18n.t('sit.unavailable')
+  if (!video.durationSeconds) return i18n.t('sit.waiting')
   return undefined
 }
 
@@ -87,6 +89,7 @@ function RunBar({
   onResume: () => void
   onEnd: () => void
 }) {
+  const { t } = useTranslation()
   const next = setup.offsets.findIndex((o) => !started || o > elapsed)
   const rung = next === -1 ? setup.offsets.length : next
   const nextOffset = setup.offsets[next]
@@ -96,7 +99,7 @@ function RunBar({
       <div
         className="run-line"
         role="progressbar"
-        aria-label="Session progress"
+        aria-label={t('sit.progress')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(percent)}
@@ -119,13 +122,13 @@ function RunBar({
             </>
           ) : started ? (
             <>
-              Next{' '}
+              {t('sit.next')}{' '}
               <b>
                 {nextOffset === undefined
                   ? '—'
-                  : `${BELLS[bellKind(setup, nextOffset)].name} · ${formatClock(nextOffset)}`}
+                  : `${bellName(bellKind(setup, nextOffset))} · ${formatClock(nextOffset)}`}
               </b>{' '}
-              · {rung} of {setup.offsets.length} rung
+              · {t('sit.rung', { rung, total: setup.offsets.length })}
             </>
           ) : null}
         </span>
@@ -141,18 +144,18 @@ function RunBar({
             labels={[
               <>
                 <LuPause />
-                Pause
+                {t('sit.pause')}
               </>,
               <>
                 <LuPlay />
-                Resume
+                {t('sit.resume')}
               </>,
             ]}
           />
         </Button>
         <Button variant="ghost" onClick={onEnd}>
           <LuSquare />
-          End
+          {t('sit.end')}
         </Button>
       </div>
     </div>
@@ -178,6 +181,7 @@ function Running({
   onDone: () => void
   onAgain: () => void
 }) {
+  const { t } = useTranslation()
   const run = useSession(setup, volume, video, control)
   const { duration } = run
   const state: StageMode =
@@ -209,15 +213,18 @@ function Running({
       : run.phase === 'done'
         ? complete
           ? formatClock(run.sat)
-          : `${formatClock(run.sat)} of ${formatClock(duration)}`
+          : t('sit.satOf', {
+              sat: formatClock(run.sat),
+              total: formatClock(duration),
+            })
         : formatClock(Math.ceil(duration - run.elapsed))
   const sub =
     run.phase === 'warmup'
-      ? 'Settle in'
+      ? t('sit.settleIn')
       : run.phase === 'paused'
-        ? 'Paused'
+        ? t('sit.paused')
         : run.loading
-          ? 'Loading'
+          ? t('sit.loading')
           : undefined
 
   return (
@@ -233,7 +240,7 @@ function Running({
         }
         {...(run.pulse ? { pulse: run.pulse } : {})}
         {...(run.phase === 'done'
-          ? { title: complete ? 'Session complete' : 'Session ended' }
+          ? { title: complete ? t('sit.complete') : t('sit.ended') }
           : {})}
         complete={complete}
         clockRef={clock}
@@ -253,10 +260,10 @@ function Running({
       </div>
       <Confirm
         open={ending && run.active}
-        title="End this sit?"
-        description="The time you have sat so far is saved if it is a minute or more."
-        action="End sit"
-        cancel="Keep sitting"
+        title={t('sit.endTitle')}
+        description={t('sit.endText')}
+        action={t('sit.endAction')}
+        cancel={t('sit.keepSitting')}
         onConfirm={() => {
           setEnding(false)
           run.end()
@@ -265,14 +272,14 @@ function Running({
       />
       <div className="after" inert={run.active}>
         {run.phase === 'done' && run.sat < MIN_SAVE_SECONDS ? (
-          <Note>Not saved: under a minute.</Note>
+          <Note>{t('sit.notSaved')}</Note>
         ) : null}
         <div className="after-actions">
           <Button size="lg" onClick={onDone}>
-            Done
+            {t('common.done')}
           </Button>
           <Button variant="primary" size="lg" onClick={onAgain}>
-            Sit again
+            {t('sit.again')}
           </Button>
         </div>
       </div>
@@ -287,6 +294,7 @@ export function Sit({
   onState: (state: StageMode) => void
   away: boolean
 }) {
+  const { t } = useTranslation()
   const { setup, presets, videos, volume } = useData()
   const [run, setRun] = useState<{
     setup: Setup
@@ -304,7 +312,7 @@ export function Sit({
   const blocked = blockedReason(setup, video)
   const current = presets.find((p) => sameSetup(p.setup, setup))
   const duration = video?.durationSeconds ?? setup.minutes * 60
-  const sessionText = `${current?.name ?? 'Custom session'} · ${summary(setup, video?.title)}`
+  const sessionText = `${current?.name ?? t('sit.custom')} · ${summary(setup, video?.title)}`
 
   useEffect(preloadBells, [])
   const report = useEffectEvent(onState)
@@ -367,12 +375,12 @@ export function Sit({
               disabled={blocked !== undefined}
               onClick={begin}
             >
-              Begin
+              {t('common.begin')}
             </Button>
             <button
               type="button"
               className="session-summary"
-              aria-label={`Adjust: ${sessionText}`}
+              aria-label={t('sit.adjust', { session: sessionText })}
               title={sessionText}
               onClick={() => setSheet(true)}
             >

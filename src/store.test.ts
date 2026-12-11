@@ -4,6 +4,7 @@ import {
   defaults,
   exportFile,
   importFile,
+  readData,
   readSetup,
   type Data,
   type Session,
@@ -40,6 +41,14 @@ describe('readSetup', () => {
     expect(
       readSetup({ ...defaults().setup, source: 'video', videoId: 'x' }),
     ).toBeNull()
+  })
+})
+
+describe('readData', () => {
+  it('keeps a known language and resets an unknown one to system', () => {
+    expect(readData({ language: 'en' })?.language).toBe('en')
+    expect(readData({ language: 'xx' })?.language).toBe('system')
+    expect(readData({})?.language).toBe('system')
   })
 })
 
