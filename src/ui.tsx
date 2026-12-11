@@ -1,5 +1,10 @@
 import { LuMinus, LuPlus } from 'react-icons/lu'
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import {
+  useId,
+  ViewTransition,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
@@ -66,46 +71,51 @@ export function RadioList<T extends string>({
       role="radiogroup"
       aria-label={label}
     >
+      {/* Each card animates in, out and to its new place in a transition. */}
       {options.map((option) => (
-        <label
-          className={cx(
-            'radio',
-            option.wide && 'radio-wide',
-            option.image && 'radio-image',
-          )}
-          style={
-            option.image
-              ? { backgroundImage: `url(${option.image})` }
-              : undefined
-          }
-          key={option.value}
-        >
-          <input
-            type="radio"
-            name={name}
-            // Name the radio by its label only, not by controls in extra.
-            aria-labelledby={`${name}-${option.value}`}
-            {...(option.meta
-              ? { 'aria-describedby': `${name}-${option.value}-meta` }
-              : {})}
-            value={option.value}
-            checked={option.value === value}
-            onChange={() => onChange(option.value)}
-          />
-          <span className="radio-dot" aria-hidden="true" />
-          {option.icon}
-          <span className="radio-text">
-            <span className="radio-label" id={`${name}-${option.value}`}>
-              {option.label}
-            </span>
-            {option.meta ? (
-              <span className="radio-meta" id={`${name}-${option.value}-meta`}>
-                {option.meta}
+        <ViewTransition key={option.value}>
+          <label
+            className={cx(
+              'radio',
+              option.wide && 'radio-wide',
+              option.image && 'radio-image',
+            )}
+            style={
+              option.image
+                ? { backgroundImage: `url(${option.image})` }
+                : undefined
+            }
+          >
+            <input
+              type="radio"
+              name={name}
+              // Name the radio by its label only, not by controls in extra.
+              aria-labelledby={`${name}-${option.value}`}
+              {...(option.meta
+                ? { 'aria-describedby': `${name}-${option.value}-meta` }
+                : {})}
+              value={option.value}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
+            />
+            <span className="radio-dot" aria-hidden="true" />
+            {option.icon}
+            <span className="radio-text">
+              <span className="radio-label" id={`${name}-${option.value}`}>
+                {option.label}
               </span>
-            ) : null}
-          </span>
-          {option.extra}
-        </label>
+              {option.meta ? (
+                <span
+                  className="radio-meta"
+                  id={`${name}-${option.value}-meta`}
+                >
+                  {option.meta}
+                </span>
+              ) : null}
+            </span>
+            {option.extra}
+          </label>
+        </ViewTransition>
       ))}
     </div>
   )
@@ -118,6 +128,7 @@ export function Slider({
   max,
   onChange,
   picks,
+  onPick = onChange,
   unit = '',
 }: {
   label: string
@@ -127,6 +138,8 @@ export function Slider({
   onChange: (value: number) => void
   // Common values as buttons under the slider.
   picks?: number[]
+  // Called by the pick buttons. Defaults to onChange.
+  onPick?: (value: number) => void
   unit?: string
 }) {
   const { t } = useTranslation()
@@ -159,7 +172,7 @@ export function Slider({
             type="button"
             className="slider-pick"
             aria-pressed={pick === value}
-            onClick={() => onChange(pick)}
+            onClick={() => onPick(pick)}
           >
             {pick}
             {unit}
