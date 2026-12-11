@@ -40,4 +40,13 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'System' }))
     expect(root.dataset['theme']).toBe('system')
   })
+
+  it('links the designer and sound credits on the Settings page', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(
+      screen.getByRole('link', { name: 'Jack Cuthbert' }).getAttribute('href'),
+    ).toBe('https://jackcuthbert.dev')
+    expect(screen.getByRole('link', { name: 'Bell 1' })).toBeTruthy()
+  })
 })

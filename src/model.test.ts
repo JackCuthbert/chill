@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BELLS,
   DURATIONS,
+  bellName,
   SEEDS,
   WARMUPS,
   addBell,
@@ -22,21 +23,17 @@ import {
 
 describe('constants', () => {
   it('maps bells to files', () => {
-    expect(BELLS.temple).toMatchObject({
-      name: 'Temple Bell',
-      pitch: 'low',
-      short: '/sounds/bell-1.mp3',
-    })
+    expect(BELLS.temple.short).toBe('/sounds/bell-1.mp3')
     expect(BELLS.bowl.long).toBe('/sounds/bell-2-long.mp3')
-    expect(BELLS.zen).toMatchObject({ name: 'Zen Bell', pitch: 'high' })
+    expect(bellName('zen')).toBe('Zen Bell')
   })
   it('lists presets, durations and warm-ups', () => {
     expect(
       SEEDS.map((p) => [p.name, p.minutes, p.interval, p.sound, p.endSound]),
     ).toEqual([
-      ['Afternoon sit', 20, 5, 'temple', 'temple'],
-      ['Fast sit', 15, 'half', 'zen', 'bowl'],
-      ['Long sit', 45, 15, 'temple', 'bowl'],
+      ['afternoon', 20, 5, 'temple', 'temple'],
+      ['fast', 15, 'half', 'zen', 'bowl'],
+      ['long', 45, 15, 'temple', 'bowl'],
     ])
     expect(DURATIONS).toEqual([5, 10, 15, 20, 30, 45, 60])
     expect(WARMUPS).toEqual([0, 5, 10, 30])

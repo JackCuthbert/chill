@@ -9,6 +9,7 @@ Chill is a meditation timer that runs in the browser. It has no server: all data
 | Doc | What it covers |
 |---|---|
 | [`docs/features.md`](docs/features.md) | What each page and feature does, and where data is kept |
+| [`docs/translations.md`](docs/translations.md) | How text is translated, the language files, detection and the language menu |
 | [`docs/design.md`](docs/design.md) | Typeface, design tokens, shared components and colour roles |
 | [`docs/icons.md`](docs/icons.md) | Icons, link previews, meta tags and README screenshots |
 

@@ -13,10 +13,12 @@ import {
   LuX,
 } from 'react-icons/lu'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Drawer } from '@base-ui/react/drawer'
 import { Popover } from '@base-ui/react/popover'
+import i18n from './i18n'
 import {
-  BELLS,
+  bellName,
   DURATIONS,
   SOUNDS,
   VIDEO_LENGTHS,
@@ -60,17 +62,21 @@ import {
 } from './ui'
 import { thumbnail } from './youtube'
 
-export const bellName = (sound: BellSound) =>
-  BELLS[sound].name.replace(/ Bell$/, '')
+const shortBell = (sound: BellSound) => i18n.t(`bells.${sound}.short`)
 
 export function summary(setup: Setup, videoTitle?: string) {
-  if (setup.source === 'video') return `Video · ${videoTitle ?? 'none picked'}`
+  const { t } = i18n
+  if (setup.source === 'video')
+    return t('common.videoLine', { title: videoTitle ?? t('setup.noVideo') })
   const duration = setup.minutes * 60
   const bells =
     setup.sound === setup.endSound
-      ? bellName(setup.sound)
-      : `${bellName(setup.sound)}, then ${bellName(setup.endSound)}`
-  return `${setup.minutes} min · ${patternLabel(setup.offsets, duration)} · ${bells}`
+      ? shortBell(setup.sound)
+      : t('setup.bellsThen', {
+          first: shortBell(setup.sound),
+          last: shortBell(setup.endSound),
+        })
+  return `${t('common.minutes', { n: setup.minutes })} · ${patternLabel(setup.offsets, duration)} · ${bells}`
 }
 
 const change = (next: Partial<Setup>) =>
@@ -88,6 +94,7 @@ const preview = (offsets: number[], duration: number) => (
 )
 
 function BellPreview({ sound, volume }: { sound: BellSound; volume: number }) {
+  const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
     if (!playing) return undefined
@@ -102,26 +109,29 @@ function BellPreview({ sound, volume }: { sound: BellSound; volume: number }) {
   return (
     <Button
       size="sm"
-      aria-label={`${playing ? 'Stop' : 'Play'} ${BELLS[sound].name}`}
+      aria-label={t(playing ? 'setup.stopBell' : 'setup.playBell', {
+        bell: bellName(sound),
+      })}
       onClick={() => setPlaying((p) => !p)}
     >
       {playing ? <LuSquare /> : <LuPlay />}
-      {playing ? 'Stop' : 'Play'}
+      {playing ? t('setup.stop') : t('setup.play')}
     </Button>
   )
 }
 
 const BELL_ICONS = { temple: LuLandmark, bowl: LuWaves, zen: LuLeaf }
 
-const bellOptions: RadioOption<BellSound>[] = SOUNDS.map((s) => {
-  const Icon = BELL_ICONS[s]
-  return {
-    value: s,
-    icon: <Icon />,
-    label: bellName(s),
-    meta: `${BELLS[s].pitch[0]?.toUpperCase()}${BELLS[s].pitch.slice(1)} tone`,
-  }
-})
+const bellOptions = (): RadioOption<BellSound>[] =>
+  SOUNDS.map((s) => {
+    const Icon = BELL_ICONS[s]
+    return {
+      value: s,
+      icon: <Icon />,
+      label: shortBell(s),
+      meta: i18n.t(`bells.${s}.tone`),
+    }
+  })
 
 function PresetSection({
   current,
@@ -130,6 +140,7 @@ function PresetSection({
   current: Preset | undefined
   onPick: (preset: Preset) => void
 }) {
+  const { t } = useTranslation()
   const { presets, videos } = useData()
   const [editing, setEditing] = useState(false)
   const [removing, setRemoving] = useState<Preset | null>(null)
@@ -152,7 +163,7 @@ function PresetSection({
   return (
     <>
       <Section
-        title="Preset"
+        title={t('setup.preset')}
         aside={
           <Button
             size="sm"
@@ -160,7 +171,7 @@ function PresetSection({
             onClick={() => setEditing(!editing)}
           >
             {editing ? <LuCheck /> : <LuPencil />}
-            {editing ? 'Done' : 'Edit'}
+            {editing ? t('common.done') : t('setup.edit')}
           </Button>
         }
       >
@@ -174,7 +185,7 @@ function PresetSection({
                   <span
                     className="radio-label"
                     role="textbox"
-                    aria-label={`Name of ${p.name}`}
+                    aria-label={t('setup.nameOf', { name: p.name })}
                     contentEditable="plaintext-only"
                     suppressContentEditableWarning
                     onBlur={(e) => renamePreset(p.id, e.currentTarget)}
@@ -198,7 +209,7 @@ function PresetSection({
                   size="sm"
                   variant="ghost"
                   className="radio-delete"
-                  aria-label={`Delete ${p.name}`}
+                  aria-label={t('setup.deleteName', { name: p.name })}
                   onClick={() => setRemoving(p)}
                 >
                   <LuTrash2 />
@@ -210,7 +221,7 @@ function PresetSection({
           <RadioList
             layout="cards"
             wide
-            label="Preset"
+            label={t('setup.preset')}
             value={current?.id ?? null}
             options={presets.map((p) => ({
               value: p.id,
@@ -226,9 +237,11 @@ function PresetSection({
       </Section>
       <Confirm
         open={removing !== null}
-        title="Delete preset?"
-        description={`Delete ${removing?.name ?? 'this preset'}? Your current session settings stay as they are.`}
-        action="Delete"
+        title={t('setup.deleteTitle')}
+        description={t('setup.deleteText', {
+          name: removing?.name ?? t('setup.thisPreset'),
+        })}
+        action={t('common.delete')}
         onConfirm={() => {
           const id = removing?.id
           update((data) => ({
@@ -244,6 +257,7 @@ function PresetSection({
 }
 
 function VideoSection({ videoId }: { videoId: string | null }) {
+  const { t } = useTranslation()
   const { videos } = useData()
   const [query, setQuery] = useState('')
   const [length, setLength] = useState<number | null>(null)
@@ -265,7 +279,7 @@ function VideoSection({ videoId }: { videoId: string | null }) {
 
   return (
     <Section
-      title="Video"
+      title={t('setup.video')}
       aside={
         usable.length > 0 ? (
           <Popover.Root open={filtering} onOpenChange={setFiltering}>
@@ -273,12 +287,12 @@ function VideoSection({ videoId }: { videoId: string | null }) {
               className={buttonClass(filtering ? 'secondary' : 'ghost', 'sm')}
             >
               <LuListFilter />
-              Filter
+              {t('setup.filter')}
               {filtered ? (
                 <span
                   className="filter-dot"
                   role="img"
-                  aria-label="Filters on"
+                  aria-label={t('setup.filtersOn')}
                 />
               ) : null}
             </Popover.Trigger>
@@ -290,27 +304,32 @@ function VideoSection({ videoId }: { videoId: string | null }) {
                 sideOffset={8}
               >
                 <Popover.Popup className="panel popover video-filter">
-                  <Field label="Search">
+                  <Field label={t('setup.search')}>
                     <Input
                       type="search"
-                      aria-label="Filter videos"
-                      placeholder="Title or channel"
+                      aria-label={t('setup.filterVideos')}
+                      placeholder={t('setup.titleOrChannel')}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
                   </Field>
                   <Field
-                    label="Length"
+                    label={t('setup.length')}
                     value={
                       length === null
-                        ? 'Any'
-                        : `~${length}${length === VIDEO_LENGTHS.at(-1) ? '+' : ''} min`
+                        ? t('setup.any')
+                        : t(
+                            length === VIDEO_LENGTHS.at(-1)
+                              ? 'setup.aboutOrMore'
+                              : 'setup.about',
+                            { n: length },
+                          )
                     }
                   >
                     <div
                       className="slider-picks"
                       role="group"
-                      aria-label="Video length"
+                      aria-label={t('setup.videoLength')}
                     >
                       {[null, ...VIDEO_LENGTHS].map((minutes) => (
                         <button
@@ -320,7 +339,9 @@ function VideoSection({ videoId }: { videoId: string | null }) {
                           aria-pressed={minutes === length}
                           onClick={() => setLength(minutes)}
                         >
-                          {minutes === null ? 'Any' : `${minutes}m`}
+                          {minutes === null
+                            ? t('setup.any')
+                            : t('setup.lengthPick', { n: minutes })}
                         </button>
                       ))}
                     </div>
@@ -332,7 +353,7 @@ function VideoSection({ videoId }: { videoId: string | null }) {
                       disabled={!filtered}
                       onClick={clearFilter}
                     >
-                      Clear
+                      {t('common.clear')}
                     </Button>
                   </div>
                 </Popover.Popup>
@@ -343,27 +364,27 @@ function VideoSection({ videoId }: { videoId: string | null }) {
       }
     >
       {usable.length === 0 ? (
-        <SkeletonEmpty title="No videos yet">
-          Add one on the Library page.
+        <SkeletonEmpty title={t('setup.noVideos')}>
+          {t('setup.addOnLibrary')}
         </SkeletonEmpty>
       ) : (
         <>
           {shown.length === 0 ? (
             <SkeletonEmpty
-              title="No videos match"
+              title={t('setup.noMatch')}
               action={
                 <Button size="sm" onClick={clearFilter}>
-                  Clear filter
+                  {t('setup.clearFilter')}
                 </Button>
               }
             >
-              Try another search or length.
+              {t('setup.tryAnother')}
             </SkeletonEmpty>
           ) : (
             <RadioList
               layout="cards"
               wide
-              label="Video"
+              label={t('setup.video')}
               value={videoId}
               options={shown.map((v) => ({
                 value: v.youtubeId,
@@ -371,7 +392,7 @@ function VideoSection({ videoId }: { videoId: string | null }) {
                 label: v.title ?? v.youtubeId,
                 meta: v.durationSeconds
                   ? formatClock(v.durationSeconds)
-                  : 'Length not known yet',
+                  : t('setup.lengthUnknown'),
               }))}
               onChange={(id) => change({ videoId: id })}
             />
@@ -393,6 +414,7 @@ export function SetupSheet({
   onBegin: () => void
   blocked: string | undefined
 }) {
+  const { t } = useTranslation()
   const { setup, presets, volume } = useData()
   const [naming, setNaming] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
@@ -431,32 +453,34 @@ export function SetupSheet({
         <Drawer.Viewport className="sheet-viewport">
           <Drawer.Popup className="sheet">
             <div className="sheet-head">
-              <Drawer.Title className="sheet-title">Session</Drawer.Title>
+              <Drawer.Title className="sheet-title">
+                {t('setup.title')}
+              </Drawer.Title>
               <Drawer.Close
                 className={`${buttonClass('ghost')} btn-icon`}
-                aria-label="Close"
+                aria-label={t('common.close')}
               >
                 <LuX />
               </Drawer.Close>
             </div>
             <Drawer.Content className="sheet-body">
-              <Section title="Type">
+              <Section title={t('setup.type')}>
                 <RadioList
                   layout="cards"
-                  label="Session type"
+                  label={t('setup.sessionType')}
                   value={setup.source}
                   options={[
                     {
                       value: 'bells',
                       icon: <LuBell />,
-                      label: 'Bells',
-                      meta: 'A timed sit with bells',
+                      label: t('setup.bells'),
+                      meta: t('setup.bellsMeta'),
                     },
                     {
                       value: 'video',
                       icon: <LuMonitorPlay />,
-                      label: 'Video',
-                      meta: 'As long as the video',
+                      label: t('setup.video'),
+                      meta: t('setup.videoMeta'),
                     },
                   ]}
                   onChange={(source) => change({ source })}
@@ -474,12 +498,15 @@ export function SetupSheet({
               ) : null}
 
               {/* keyed so the section animates in again when the type changes */}
-              <Section title="Session" key={setup.source}>
+              <Section title={t('setup.title')} key={setup.source}>
                 <Panel>
                   {setup.source === 'bells' ? (
-                    <Field label="Length" value={`${setup.minutes} min`}>
+                    <Field
+                      label={t('setup.length')}
+                      value={t('common.minutes', { n: setup.minutes })}
+                    >
                       <Slider
-                        label="Length in minutes"
+                        label={t('setup.lengthMinutes')}
                         min={MIN_MINUTES}
                         max={MAX_MINUTES}
                         value={setup.minutes}
@@ -488,12 +515,18 @@ export function SetupSheet({
                       />
                     </Field>
                   ) : null}
-                  <Field label="Settle in" hint="Before the first bell" inline>
+                  <Field
+                    label={t('setup.settleIn')}
+                    hint={t('setup.settleHint')}
+                    inline
+                  >
                     <Stepper
-                      label="Settle in"
+                      label={t('setup.settleIn')}
                       value={setup.warmup}
                       values={WARMUPS}
-                      format={(w) => (w === 0 ? 'Off' : `${w} s`)}
+                      format={(w) =>
+                        w === 0 ? t('setup.off') : t('setup.seconds', { n: w })
+                      }
                       onChange={(warmup) => change({ warmup })}
                     />
                   </Field>
@@ -505,10 +538,10 @@ export function SetupSheet({
 
               {setup.source === 'bells' ? (
                 <>
-                  <Section title="Pattern">
+                  <Section title={t('setup.pattern')}>
                     <RadioList
                       layout="cards"
-                      label="Bell pattern"
+                      label={t('setup.bellPattern')}
                       value={custom ? CUSTOM : intervalKey(interval ?? 0)}
                       options={[
                         ...intervalOptions(setup.minutes).map((o) => ({
@@ -521,7 +554,7 @@ export function SetupSheet({
                         })),
                         {
                           value: CUSTOM,
-                          label: 'Custom',
+                          label: t('setup.custom'),
                           wide: true,
                           extra: (
                             <span className="pattern-custom">
@@ -535,8 +568,9 @@ export function SetupSheet({
                                 onChange={(offsets) => change({ offsets })}
                               />
                               <span className="radio-meta">
-                                {setup.offsets.length} bells. Click to add, drag
-                                to move, drag down to remove.
+                                {t('setup.customHelp', {
+                                  count: setup.offsets.length,
+                                })}
                               </span>
                             </span>
                           ),
@@ -555,22 +589,22 @@ export function SetupSheet({
                     />
                   </Section>
                   <Section
-                    title="Bell"
+                    title={t('setup.bell')}
                     aside={<BellPreview sound={setup.sound} volume={volume} />}
                   >
                     <RadioList
                       layout="cards"
-                      label="Bell"
+                      label={t('setup.bell')}
                       value={setup.sound}
-                      options={bellOptions}
+                      options={bellOptions()}
                       onChange={(sound) =>
                         change(split ? { sound } : { sound, endSound: sound })
                       }
                     />
                     <Panel>
-                      <Field label="Volume" value={`${volume}%`}>
+                      <Field label={t('setup.volume')} value={`${volume}%`}>
                         <Slider
-                          label="Bell volume"
+                          label={t('setup.bellVolume')}
                           min={0}
                           max={100}
                           value={volume}
@@ -582,7 +616,7 @@ export function SetupSheet({
                     </Panel>
                   </Section>
                   <Section
-                    title="Closing Bell"
+                    title={t('setup.closingBell')}
                     aside={
                       split ? (
                         <BellPreview sound={setup.endSound} volume={volume} />
@@ -590,9 +624,9 @@ export function SetupSheet({
                     }
                   >
                     <Panel>
-                      <Field label="Same as the first bell" inline>
+                      <Field label={t('setup.sameBell')} inline>
                         <Switch
-                          label="Same as the first bell"
+                          label={t('setup.sameBell')}
                           checked={!split}
                           onChange={(same) => {
                             setSplitPicked(!same)
@@ -604,9 +638,9 @@ export function SetupSheet({
                     {split ? (
                       <RadioList
                         layout="cards"
-                        label="Closing bell"
+                        label={t('setup.closingBellLabel')}
                         value={setup.endSound}
-                        options={bellOptions}
+                        options={bellOptions()}
                         onChange={(endSound) => change({ endSound })}
                       />
                     ) : null}
@@ -619,9 +653,11 @@ export function SetupSheet({
                 // Presets hold bell sessions only; keeps Begin on the right.
                 <span />
               ) : naming === null && current ? (
-                <Note>Saved as {current.name}</Note>
+                <Note>{t('setup.savedAs', { name: current.name })}</Note>
               ) : naming === null ? (
-                <Button onClick={() => setNaming('')}>Save as preset</Button>
+                <Button onClick={() => setNaming('')}>
+                  {t('setup.saveAsPreset')}
+                </Button>
               ) : (
                 <form
                   className="name-form"
@@ -631,8 +667,8 @@ export function SetupSheet({
                   }}
                 >
                   <Input
-                    aria-label="Preset name"
-                    placeholder="Preset name"
+                    aria-label={t('setup.presetName')}
+                    placeholder={t('setup.presetName')}
                     autoFocus
                     value={naming}
                     onChange={(e) => setNaming(e.currentTarget.value)}
@@ -644,14 +680,14 @@ export function SetupSheet({
                     }}
                   />
                   <Button type="submit" disabled={!naming.trim()}>
-                    Save
+                    {t('common.save')}
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setNaming(null)}
                   >
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                 </form>
               )}
@@ -662,7 +698,7 @@ export function SetupSheet({
                   title={blocked}
                   onClick={onBegin}
                 >
-                  Begin
+                  {t('common.begin')}
                 </Button>
               ) : null}
             </div>

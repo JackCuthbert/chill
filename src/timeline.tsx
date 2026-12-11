@@ -1,7 +1,8 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   addBell,
-  BELLS,
+  bellName,
   formatClock,
   moveBell,
   removeBell,
@@ -44,12 +45,13 @@ export function Timeline({
   onSelect: (index: number | null) => void
   onChange: (offsets: number[]) => void
 }) {
+  const { t } = useTranslation()
   const [drag, setDrag] = useState<Drag | null>(null)
   const [ghost, setGhost] = useState<number | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const minutes = duration / 60
   const last = offsets.length - 1
-  const percent = (t: number) => `${(t / duration) * 100}%`
+  const percent = (at: number) => `${(at / duration) * 100}%`
 
   const timeAt = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -141,7 +143,7 @@ export function Timeline({
     <div
       className="chill-track"
       role="group"
-      aria-label="Bell timeline"
+      aria-label={t('timeline.label')}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -175,10 +177,10 @@ export function Timeline({
       )}
       {tipAt === undefined ? null : (
         <span className="chill-track-tip" style={{ left: percent(tipAt) }}>
-          {drag?.removing ? 'Remove' : formatClock(tipAt)}
+          {drag?.removing ? t('common.remove') : formatClock(tipAt)}
         </span>
       )}
-      {offsets.map((t, index) => {
+      {offsets.map((at, index) => {
         const kind = index === last ? endSound : sound
         const fixed = index === 0 || index === last
         return (
@@ -198,8 +200,11 @@ export function Timeline({
                 drag.removing &&
                 'chill-track-bell-removing',
             )}
-            style={{ left: percent(t) }}
-            aria-label={`${BELLS[kind].name} at ${formatClock(t)}`}
+            style={{ left: percent(at) }}
+            aria-label={t('timeline.bellAt', {
+              bell: bellName(kind),
+              time: formatClock(at),
+            })}
             tabIndex={fixed ? -1 : 0}
             onFocus={() => (fixed ? undefined : onSelect(index))}
           ></button>

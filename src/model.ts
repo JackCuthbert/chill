@@ -1,35 +1,21 @@
+import i18n from './i18n'
+
 export type BellSound = 'temple' | 'bowl' | 'zen'
 
 export const SOUNDS: BellSound[] = ['temple', 'bowl', 'zen']
 
-export const BELLS: Record<
-  BellSound,
-  { name: string; pitch: string; short: string; long: string }
-> = {
-  temple: {
-    name: 'Temple Bell',
-    pitch: 'low',
-    short: '/sounds/bell-1.mp3',
-    long: '/sounds/bell-1-long.mp3',
-  },
-  bowl: {
-    name: 'Singing Bowl',
-    pitch: 'medium',
-    short: '/sounds/bell-2.mp3',
-    long: '/sounds/bell-2-long.mp3',
-  },
-  zen: {
-    name: 'Zen Bell',
-    pitch: 'high',
-    short: '/sounds/bell-3.mp3',
-    long: '/sounds/bell-3-long.mp3',
-  },
+export const BELLS: Record<BellSound, { short: string; long: string }> = {
+  temple: { short: '/sounds/bell-1.mp3', long: '/sounds/bell-1-long.mp3' },
+  bowl: { short: '/sounds/bell-2.mp3', long: '/sounds/bell-2-long.mp3' },
+  zen: { short: '/sounds/bell-3.mp3', long: '/sounds/bell-3-long.mp3' },
 }
+
+export const bellName = (sound: BellSound) => i18n.t(`bells.${sound}.name`)
 
 export type Interval = 0 | 1 | 5 | 10 | 15 | 20 | 30 | 'half'
 
 export interface Seed {
-  name: string
+  name: 'afternoon' | 'fast' | 'long'
   minutes: number
   interval: Interval
   sound: BellSound
@@ -38,21 +24,21 @@ export interface Seed {
 
 export const SEEDS: Seed[] = [
   {
-    name: 'Afternoon sit',
+    name: 'afternoon',
     minutes: 20,
     interval: 5,
     sound: 'temple',
     endSound: 'temple',
   },
   {
-    name: 'Fast sit',
+    name: 'fast',
     minutes: 15,
     interval: 'half',
     sound: 'zen',
     endSound: 'bowl',
   },
   {
-    name: 'Long sit',
+    name: 'long',
     minutes: 45,
     interval: 15,
     sound: 'temple',
@@ -82,11 +68,11 @@ export function intervalOptions(
   minutes: number,
 ): { value: Interval; label: string }[] {
   return [
-    { value: 0, label: 'Start and end' },
-    { value: 'half', label: 'Halfway' },
+    { value: 0, label: i18n.t('interval.startEnd') },
+    { value: 'half', label: i18n.t('interval.half') },
     ...EVERY.filter((n) => minutes / n >= 3 && minutes / n <= 6).map((n) => ({
       value: n,
-      label: `Every ${n} min`,
+      label: i18n.t('interval.every', { n }),
     })),
   ]
 }
@@ -175,10 +161,10 @@ export function formatClock(seconds: number): string {
 
 export function patternLabel(offsets: number[], duration: number): string {
   const i = intervalOf(offsets, duration)
-  if (i === null) return 'custom'
-  if (i === 0) return 'start/end'
-  if (i === 'half') return 'halfway'
-  return `every ${i} min`
+  if (i === null) return i18n.t('pattern.custom')
+  if (i === 0) return i18n.t('pattern.startEnd')
+  if (i === 'half') return i18n.t('pattern.half')
+  return i18n.t('pattern.every', { n: i })
 }
 
 export const bellsCrossed = (

@@ -1,5 +1,6 @@
 import { LuMinus, LuPlus } from 'react-icons/lu'
 import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 
@@ -128,6 +129,7 @@ export function Slider({
   picks?: number[]
   unit?: string
 }) {
+  const { t } = useTranslation()
   const slider = (
     <input
       className="slider"
@@ -146,7 +148,11 @@ export function Slider({
   return (
     <>
       {slider}
-      <div className="slider-picks" role="group" aria-label={`${label} picks`}>
+      <div
+        className="slider-picks"
+        role="group"
+        aria-label={t('common.picks', { label })}
+      >
         {picks.map((pick) => (
           <button
             key={pick}
@@ -177,6 +183,7 @@ export function Stepper({
   format: (value: number) => string
   onChange: (value: number) => void
 }) {
+  const { t } = useTranslation()
   const index = values.indexOf(value)
   const step = (by: number) => {
     const next = values[index + by]
@@ -186,7 +193,7 @@ export function Stepper({
     <div className="stepper" role="group" aria-label={label}>
       <Button
         className="btn-round"
-        aria-label={`Less ${label.toLowerCase()}`}
+        aria-label={t('common.less', { label: label.toLowerCase() })}
         disabled={index <= 0}
         onClick={() => step(-1)}
       >
@@ -195,7 +202,7 @@ export function Stepper({
       <output aria-live="polite">{format(value)}</output>
       <Button
         className="btn-round"
-        aria-label={`More ${label.toLowerCase()}`}
+        aria-label={t('common.more', { label: label.toLowerCase() })}
         disabled={index < 0 || index >= values.length - 1}
         onClick={() => step(1)}
       >
@@ -287,7 +294,7 @@ export function Confirm({
   title,
   description,
   action,
-  cancel = 'Cancel',
+  cancel,
   onConfirm,
   onClose,
 }: {
@@ -299,6 +306,7 @@ export function Confirm({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <AlertDialog.Root
       open={open}
@@ -320,7 +328,7 @@ export function Confirm({
           </AlertDialog.Description>
           <div className="dialog-actions">
             <AlertDialog.Close className={buttonClass('secondary')}>
-              {cancel}
+              {cancel ?? t('common.cancel')}
             </AlertDialog.Close>
             <Button variant="danger" onClick={onConfirm}>
               {action}

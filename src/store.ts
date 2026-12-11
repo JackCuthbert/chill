@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { SEEDS, SOUNDS, WARMUPS, placeBells, type BellSound } from './model'
+import i18n, { LANGUAGES } from './i18n'
 import { VIDEO_ID } from './youtube'
 
 export const MIN_MINUTES = 1
@@ -53,6 +54,8 @@ export interface Data {
   setup: Setup
   volume: number
   theme: Theme
+  // 'system' or a language code from src/locales.
+  language: string
   presets: Preset[]
   videos: Video[]
   sessions: Session[]
@@ -71,7 +74,7 @@ export const newId = () =>
 const seedPresets = (): Preset[] =>
   SEEDS.map((seed) => ({
     id: newId(),
-    name: seed.name,
+    name: i18n.t(`seeds.${seed.name}`),
     setup: {
       source: 'bells',
       videoId: null,
@@ -89,6 +92,7 @@ export function defaults(): Data {
     setup: presets[0]!.setup,
     volume: 100,
     theme: 'system',
+    language: 'system',
     presets,
     videos: [],
     sessions: [],
@@ -209,13 +213,16 @@ function readSession(v: unknown): Session | null {
 const list = <T>(v: unknown, read: (item: unknown) => T | null): T[] =>
   Array.isArray(v) ? v.map(read).filter((item): item is T => item !== null) : []
 
-function readData(v: unknown): Data | null {
+export function readData(v: unknown): Data | null {
   if (!isObj(v)) return null
   const base = defaults()
   return {
     setup: readSetup(v['setup']) ?? base.setup,
     volume: int(v['volume'], 0, 100) ? v['volume'] : base.volume,
     theme: THEMES.find((t) => t === v['theme']) ?? base.theme,
+    language:
+      ['system', ...LANGUAGES].find((l) => l === v['language']) ??
+      base.language,
     presets: list(v['presets'], readPreset),
     videos: list(v['videos'], readVideo),
     sessions: list(v['sessions'], readSession),
@@ -295,12 +302,12 @@ export function importFile(
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error('This file is not valid JSON.')
+    throw new Error(i18n.t('backup.notJson'))
   }
   if (!isObj(parsed) || parsed['kind'] !== FILE_KIND)
-    throw new Error('This file is not a Chill backup.')
+    throw new Error(i18n.t('backup.notBackup'))
   if (parsed['version'] !== FILE_VERSION)
-    throw new Error('This backup comes from a newer version of Chill.')
+    throw new Error(i18n.t('backup.newer'))
   const presets = mergeBy(
     current.presets,
     list(parsed['presets'], readPreset),

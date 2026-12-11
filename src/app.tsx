@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconContext } from 'react-icons'
+import { useTranslation } from 'react-i18next'
+import i18n, { resolveLanguage } from './i18n'
 import { History, Library, Settings } from './pages'
 import { Sit } from './sit'
 import type { StageMode } from './stage'
@@ -7,13 +9,6 @@ import { useData } from './store'
 
 const VIEWS = ['sit', 'library', 'history', 'settings'] as const
 type View = (typeof VIEWS)[number]
-
-const LABELS: Record<View, string> = {
-  sit: 'Sit',
-  library: 'Library',
-  history: 'History',
-  settings: 'Settings',
-}
 
 // Icons sit beside text labels, so screen readers skip them.
 const ICONS = { attr: { 'aria-hidden': true }, className: 'icon' }
@@ -24,11 +19,18 @@ const fromHash = (): View =>
 export function App() {
   const [view, setView] = useState(fromHash)
   const [state, setState] = useState<StageMode>('setup')
-  const { theme } = useData()
+  const { theme, language } = useData()
+  const { t } = useTranslation()
 
   useLayoutEffect(() => {
     document.documentElement.dataset['theme'] = theme
   }, [theme])
+
+  useLayoutEffect(() => {
+    const code = resolveLanguage(language)
+    void i18n.changeLanguage(code)
+    document.documentElement.lang = code
+  }, [language])
 
   useEffect(() => {
     const sync = () => setView(fromHash())
@@ -49,7 +51,7 @@ export function App() {
     <IconContext.Provider value={ICONS}>
       <div className="app" data-view={view} data-state={state}>
         <header inert={state === 'running' || state === 'paused'}>
-          <nav aria-label="Main">
+          <nav aria-label={t('nav.label')}>
             <span className="mark">Chill</span>
             {VIEWS.map((v) => (
               <button
@@ -58,7 +60,7 @@ export function App() {
                 aria-current={v === view ? 'page' : undefined}
                 onClick={() => go(v)}
               >
-                {LABELS[v]}
+                {t(`nav.${v}`)}
               </button>
             ))}
           </nav>

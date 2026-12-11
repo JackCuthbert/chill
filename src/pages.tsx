@@ -9,7 +9,9 @@ import {
   LuUpload,
 } from 'react-icons/lu'
 import { useRef, useState, type FormEvent } from 'react'
-import { BELLS, formatClock, patternLabel } from './model'
+import { Trans, useTranslation } from 'react-i18next'
+import i18n from './i18n'
+import { bellName, formatClock, patternLabel } from './model'
 import { stats } from './stats'
 import {
   exportFile,
@@ -19,6 +21,7 @@ import {
   updateVideo,
   useData,
   type Session,
+  THEMES,
   type Theme,
   type Video,
 } from './store'
@@ -59,8 +62,6 @@ function Page({
   )
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-
 function download() {
   const url = URL.createObjectURL(
     new Blob([exportFile(getData())], { type: 'application/json' }),
@@ -79,6 +80,7 @@ export function Backup({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useTranslation()
   const file = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ text: string; error?: boolean }>()
 
@@ -87,11 +89,15 @@ export function Backup({
       const { data, result } = importFile(getData(), await picked.text())
       update(() => data)
       setMessage({
-        text: `Added ${plural(result.presets, 'preset')}, ${plural(result.videos, 'video')} and ${plural(result.sessions, 'session')}.`,
+        text: t('backup.added', {
+          presets: t('backup.presets', { count: result.presets }),
+          videos: t('backup.videos', { count: result.videos }),
+          sessions: t('backup.sessions', { count: result.sessions }),
+        }),
       })
     } catch (reason) {
       setMessage({
-        text: reason instanceof Error ? reason.message : 'Import failed.',
+        text: reason instanceof Error ? reason.message : t('backup.failed'),
         error: true,
       })
     }
@@ -104,8 +110,8 @@ export function Backup({
         if (!next) setMessage(undefined)
         onOpenChange(next)
       }}
-      title="Backup"
-      description="Presets, videos and history live in this browser. Export them to one file to keep a copy or move them to another device. Import adds what is new and keeps what is here."
+      title={t('backup.title')}
+      description={t('backup.text')}
     >
       {message ? (
         <Note tone={message.error ? 'error' : 'muted'} role="status">
@@ -115,10 +121,10 @@ export function Backup({
       <div className="dialog-actions">
         <Button onClick={() => file.current?.click()}>
           <LuUpload />
-          Import
+          {t('backup.import')}
         </Button>
         <Button variant="primary" onClick={download}>
-          Export
+          {t('backup.export')}
         </Button>
       </div>
       <input
@@ -137,15 +143,18 @@ export function Backup({
 }
 
 const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, {
+  new Date(iso).toLocaleDateString(i18n.language, {
     day: 'numeric',
     month: 'short',
   })
 
 const usage = (v: Video) =>
   v.useCount === 0 || !v.lastUsedAt
-    ? 'not used yet'
-    : `used ${plural(v.useCount, 'time')} · last ${shortDate(v.lastUsedAt)}`
+    ? i18n.t('library.notUsed')
+    : i18n.t('library.used', {
+        count: v.useCount,
+        date: shortDate(v.lastUsedAt),
+      })
 
 // The title and channel from a YouTube oEmbed reply, if it has them.
 export function readOembed(body: unknown): {
@@ -188,6 +197,7 @@ async function fetchDetails(id: string) {
 }
 
 export function Library() {
+  const { t } = useTranslation()
   const { videos } = useData()
   const [text, setText] = useState('')
   const [error, setError] = useState<string>()
@@ -196,9 +206,9 @@ export function Library() {
   const add = (e: FormEvent) => {
     e.preventDefault()
     const id = parseVideoId(text)
-    if (!id) return setError('That is not a YouTube link.')
+    if (!id) return setError(t('library.notLink'))
     if (videos.some((v) => v.youtubeId === id))
-      return setError('That video is already in your library.')
+      return setError(t('library.already'))
     update((data) => ({
       ...data,
       videos: [
@@ -217,23 +227,20 @@ export function Library() {
   }
 
   return (
-    <Page title="Library">
-      <Section title="Add a Video">
+    <Page title={t('library.title')}>
+      <Section title={t('library.add')}>
         <Panel>
-          <Field
-            label="YouTube link"
-            hint="The length fills in the first time you pick the video."
-          >
+          <Field label={t('library.link')} hint={t('library.linkHint')}>
             <form className="add" onSubmit={add}>
               <Input
-                aria-label="YouTube link"
-                placeholder="Paste a link"
+                aria-label={t('library.link')}
+                placeholder={t('library.paste')}
                 value={text}
                 onChange={(e) => setText(e.currentTarget.value)}
               />
               <Button type="submit">
                 <LuPlus />
-                Add
+                {t('library.addButton')}
               </Button>
             </form>
           </Field>
@@ -244,10 +251,10 @@ export function Library() {
           </Note>
         ) : null}
       </Section>
-      <Section title="Videos">
+      <Section title={t('library.videos')}>
         {videos.length === 0 ? (
-          <SkeletonEmpty title="No videos yet">
-            Paste a YouTube link above to add one.
+          <SkeletonEmpty title={t('library.empty')}>
+            {t('library.emptyText')}
           </SkeletonEmpty>
         ) : (
           <Panel>
@@ -266,7 +273,9 @@ export function Library() {
                 name={
                   <>
                     {video.title ?? video.youtubeId}
-                    {video.unavailable ? <Badge>Unavailable</Badge> : null}
+                    {video.unavailable ? (
+                      <Badge>{t('library.unavailable')}</Badge>
+                    ) : null}
                   </>
                 }
                 meta={[
@@ -285,7 +294,7 @@ export function Library() {
                     onClick={() => setRemoving(video)}
                   >
                     <LuTrash2 />
-                    Remove
+                    {t('common.remove')}
                   </Button>
                 }
               />
@@ -295,9 +304,11 @@ export function Library() {
       </Section>
       <Confirm
         open={removing !== null}
-        title="Remove video?"
-        description={`Remove ${removing?.title ?? 'this video'} from your library? Past sessions keep their time.`}
-        action="Remove"
+        title={t('library.removeTitle')}
+        description={t('library.removeText', {
+          title: removing?.title ?? t('library.thisVideo'),
+        })}
+        action={t('common.remove')}
         onConfirm={() => {
           const id = removing?.youtubeId
           update((data) => ({
@@ -315,28 +326,36 @@ export function Library() {
 const PAGE = 20
 
 function guide(session: Session, videos: Video[]) {
+  const { t } = i18n
   if (session.source === 'video')
-    return `Video · ${videos.find((v) => v.youtubeId === session.videoId)?.title ?? 'removed from library'}`
-  const bell = session.bellSound ? BELLS[session.bellSound].name : 'Bells'
+    return t('common.videoLine', {
+      title:
+        videos.find((v) => v.youtubeId === session.videoId)?.title ??
+        t('history.removed'),
+    })
+  const bell = session.bellSound
+    ? bellName(session.bellSound)
+    : t('history.bells')
   return `${bell} · ${patternLabel(session.bellOffsets, session.plannedSeconds)}`
 }
 
 export function History() {
+  const { t } = useTranslation()
   const { sessions, videos } = useData()
   const [shown, setShown] = useState(PAGE)
   const s = stats(sessions)
   const max = Math.max(1, ...s.weeks.map((w) => w.minutes))
   const tiles: [string, string][] = [
-    ['Today', plural(s.todayCount, 'session')],
-    ['Streak', plural(s.streakDays, 'day')],
-    ['This week', `${s.weekMinutes} min`],
-    ['This month', `${s.monthMinutes} min`],
-    ['All time', `${s.totalMinutes} min`],
+    [t('history.today'), t('history.sessionCount', { count: s.todayCount })],
+    [t('history.streak'), t('history.days', { count: s.streakDays })],
+    [t('history.thisWeek'), t('common.minutes', { n: s.weekMinutes })],
+    [t('history.thisMonth'), t('common.minutes', { n: s.monthMinutes })],
+    [t('history.allTime'), t('common.minutes', { n: s.totalMinutes })],
   ]
 
   return (
-    <Page title="History">
-      <Section title="Overview">
+    <Page title={t('history.title')}>
+      <Section title={t('history.overview')}>
         <Panel className="tiles">
           {tiles.map(([label, value]) => (
             <div key={label}>
@@ -346,13 +365,16 @@ export function History() {
           ))}
         </Panel>
       </Section>
-      <Section title="Minutes per Week">
+      <Section title={t('history.perWeek')}>
         <Panel>
-          <ol className="weeks" aria-label="Minutes per week">
+          <ol className="weeks" aria-label={t('history.perWeekLabel')}>
             {s.weeks.map((week) => (
               <li
                 key={week.start.getTime()}
-                title={`Week of ${week.start.toLocaleDateString()}: ${week.minutes} min`}
+                title={t('history.weekOf', {
+                  date: week.start.toLocaleDateString(i18n.language),
+                  n: week.minutes,
+                })}
               >
                 <span style={{ height: `${(week.minutes / max) * 100}%` }} />
               </li>
@@ -360,9 +382,9 @@ export function History() {
           </ol>
         </Panel>
       </Section>
-      <Section title="Sessions">
+      <Section title={t('history.sessions')}>
         <Panel>
-          {sessions.length === 0 ? <Empty>No sessions yet.</Empty> : null}
+          {sessions.length === 0 ? <Empty>{t('history.empty')}</Empty> : null}
           {sessions.slice(0, shown).map((session) => {
             const started = new Date(session.startedAt)
             const minutes = Math.floor(session.satSeconds / 60)
@@ -371,13 +393,13 @@ export function History() {
                 key={session.id}
                 name={
                   <>
-                    {started.toLocaleDateString(undefined, {
+                    {started.toLocaleDateString(i18n.language, {
                       weekday: 'short',
                       day: 'numeric',
                       month: 'short',
                     })}{' '}
                     <span className="muted">
-                      {started.toLocaleTimeString(undefined, {
+                      {started.toLocaleTimeString(i18n.language, {
                         hour: 'numeric',
                         minute: '2-digit',
                       })}
@@ -388,8 +410,11 @@ export function History() {
                 aside={
                   <div className="meta">
                     {session.completed
-                      ? `${minutes} min`
-                      : `${minutes} of ${Math.round(session.plannedSeconds / 60)} min`}
+                      ? t('common.minutes', { n: minutes })
+                      : t('history.satOf', {
+                          sat: minutes,
+                          planned: Math.round(session.plannedSeconds / 60),
+                        })}
                   </div>
                 }
               />
@@ -398,7 +423,7 @@ export function History() {
         </Panel>
         {sessions.length > shown ? (
           <Button className="more" onClick={() => setShown(shown + PAGE)}>
-            Show more
+            {t('history.more')}
           </Button>
         ) : null}
       </Section>
@@ -414,21 +439,21 @@ const SAMPLING_PLUS = {
 // Keep in step with public/sounds/CREDITS.md.
 const CREDITS = [
   {
-    bell: BELLS.temple.name,
+    bell: 'temple' as const,
     title: 'Bell 1',
     by: 'itsallhappening',
     url: 'https://freesound.org/people/itsallhappening/sounds/48795/',
     license: SAMPLING_PLUS,
   },
   {
-    bell: BELLS.bowl.name,
+    bell: 'bowl' as const,
     title: 'Bell 2',
     by: 'suburban grilla',
     url: 'https://freesound.org/people/suburban%20grilla/sounds/2166/',
     license: SAMPLING_PLUS,
   },
   {
-    bell: BELLS.zen.name,
+    bell: 'zen' as const,
     title: 'Bell 3',
     by: 'kerri',
     url: 'https://freesound.org/people/kerri/sounds/27421/',
@@ -439,40 +464,40 @@ const CREDITS = [
   },
 ]
 
-const THEME_OPTIONS = [
-  {
-    value: 'system',
-    icon: <LuMonitor />,
-    label: 'System',
-    meta: 'Follow the device',
-  },
-  { value: 'light', icon: <LuSun />, label: 'Light', meta: 'Always light' },
-  { value: 'dark', icon: <LuMoon />, label: 'Dark', meta: 'Always dark' },
-] satisfies RadioOption<Theme>[]
+const THEME_ICONS = { system: LuMonitor, light: LuSun, dark: LuMoon }
 
 export function Settings() {
+  const { t } = useTranslation()
   const { theme } = useData()
   const [backup, setBackup] = useState(false)
   return (
-    <Page title="Settings">
-      <Section title="Theme">
+    <Page title={t('settings.title')}>
+      <Section title={t('settings.theme')}>
         <RadioList
           layout="cards"
-          label="Theme"
+          label={t('settings.theme')}
           value={theme}
-          options={THEME_OPTIONS}
+          options={THEMES.map((value): RadioOption<Theme> => {
+            const Icon = THEME_ICONS[value]
+            return {
+              value,
+              icon: <Icon />,
+              label: t(`settings.${value}`),
+              meta: t(`settings.${value}Meta`),
+            }
+          })}
           onChange={(next) => update((data) => ({ ...data, theme: next }))}
         />
       </Section>
-      <Section title="Backup">
+      <Section title={t('backup.title')}>
         <Panel>
           <Row
-            name="Backup"
-            meta="Export or import presets, library and history"
+            name={t('backup.title')}
+            meta={t('settings.backupMeta')}
             aside={
               <Button size="sm" onClick={() => setBackup(true)}>
                 <LuArchive />
-                Backup
+                {t('backup.title')}
               </Button>
             }
           />
@@ -480,7 +505,7 @@ export function Settings() {
         <Backup open={backup} onOpenChange={setBackup} />
       </Section>
       <Section
-        title="About Chill"
+        title={t('settings.about')}
         aside={
           <a
             className="btn btn-ghost btn-sm"
@@ -494,55 +519,54 @@ export function Settings() {
         }
       >
         <Panel className="prose">
+          <p>{t('settings.aboutText')}</p>
           <p>
-            Chill is a quiet meditation timer. Choose how long to sit, set a few
-            bells to mark the time, and press Begin. Or meditate along with a
-            YouTube video from your library.
-          </p>
-          <p>
-            Designed by{' '}
-            <a href="https://jackcuthbert.dev" target="_blank" rel="noreferrer">
-              Jack Cuthbert
-            </a>{' '}
-            in Naarm, Australia.
+            <Trans
+              i18nKey="settings.designed"
+              components={{
+                site: (
+                  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+                  <a
+                    href="https://jackcuthbert.dev"
+                    target="_blank"
+                    rel="noreferrer"
+                  />
+                ),
+              }}
+            />
           </p>
         </Panel>
       </Section>
-      <Section title="Privacy">
+      <Section title={t('settings.privacy')}>
         <Panel className="prose">
-          <p>
-            Everything stays on your device. Your presets, library and history
-            are saved in this browser and nowhere else. There are no accounts,
-            no analytics and no tracking.
-          </p>
-          <p>
-            YouTube is the one exception. When you add or play a video, your
-            browser loads its title, thumbnail and player straight from YouTube,
-            and YouTube&apos;s own privacy policy applies. Bell sessions never
-            leave your device.
-          </p>
-          <p>
-            Clearing this site&apos;s data in your browser wipes everything, so
-            use Backup if you want a copy or want to move to another browser.
-          </p>
+          <p>{t('settings.privacyLocal')}</p>
+          <p>{t('settings.privacyYouTube')}</p>
+          <p>{t('settings.privacyClear')}</p>
         </Panel>
       </Section>
-      <Section title="Sounds">
+      <Section title={t('settings.sounds')}>
         <Panel>
           {CREDITS.map((c) => (
             <Row
               key={c.bell}
-              name={c.bell}
+              name={bellName(c.bell)}
               meta={
-                <>
-                  <a href={c.url} target="_blank" rel="noreferrer">
-                    {c.title}
-                  </a>{' '}
-                  by {c.by} on Freesound ·{' '}
-                  <a href={c.license.url} target="_blank" rel="noreferrer">
-                    {c.license.name}
-                  </a>
-                </>
+                <Trans
+                  i18nKey="settings.credit"
+                  values={{ title: c.title, by: c.by, license: c.license.name }}
+                  components={{
+                    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+                    title: <a href={c.url} target="_blank" rel="noreferrer" />,
+                    license: (
+                      // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+                      <a
+                        href={c.license.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      />
+                    ),
+                  }}
+                />
               }
             />
           ))}

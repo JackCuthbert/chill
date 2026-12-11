@@ -1,0 +1,26 @@
+# Translations
+
+All of Chill's text comes from translation files, so it can be shown in more than one language. English is the only one so far.
+
+## How text gets on screen
+
+- All text shown to the user comes from `src/locales/<code>.json` through i18next and react-i18next. Neither is tied to a framework. Never type text straight into a component.
+- Components call `useTranslation()`. Code outside components, such as `model.ts` and `store.ts`, calls `i18n.t` from `src/i18n.ts`.
+- Keys are typed from `en.json` in `src/i18next.d.ts`, so an unknown key fails the type check.
+- Values go in `{{ }}`, such as `{{n}} min`. Text with links uses `Trans` with named tags, such as `<site>` and `<title>`. Do not name a tag after an HTML element that has no content, such as `link`: react-i18next then drops its text.
+- Plural keys end in `_one` and `_other`.
+- Dates and times use the current language.
+- Bell names, starter preset names and backup import errors are translated. Starter presets get their names when the app first runs, so presets a user already has keep their names.
+- `index.html` and the README stay in English.
+
+## Language files
+
+- Each file in `src/locales` is a language, named by its code. `import.meta.glob` bundles every file, so a new file is a new language: the app finds it on its own.
+- Each file has a `language` key holding the language's own name, such as `English`.
+- A key missing at run time shows in English.
+
+## Choosing a language
+
+- On a first visit the app uses the first entry in `navigator.languages` that has a file, matched on the whole tag and then on its base language: `ja-JP` gives `ja`. With no match it uses English.
+- The language is saved as `language` in the `chill` data. While it is `'system'`, the app follows the browser.
+- `App` applies the language and sets `<html lang>` in a layout effect, the same way it applies the theme.
