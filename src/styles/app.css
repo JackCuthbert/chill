@@ -163,6 +163,12 @@ nav button[aria-current='page'] {
   opacity: 0;
   transform: translateY(-16px);
 }
+/* Nothing scrolls under the header on Sit, so it has no bar there. A bar of
+   any colour shows as a band under the session sheet's dim in Firefox. */
+.app[data-view='sit'] header {
+  background: none;
+  backdrop-filter: none;
+}
 
 /* stage */
 .stage-layer {
