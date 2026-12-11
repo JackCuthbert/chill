@@ -179,7 +179,7 @@ function Running({
   onAgain: () => void
 }) {
   const run = useSession(setup, volume, video, control)
-  const duration = video ? video.seconds : setup.minutes * 60
+  const { duration } = run
   const state: StageMode =
     run.phase === 'warmup' || run.phase === 'running' ? 'running' : run.phase
   const report = useEffectEvent(onState)

@@ -263,6 +263,7 @@ export function useSession(
   }, [active])
 
   return {
+    duration,
     phase,
     active,
     started,
