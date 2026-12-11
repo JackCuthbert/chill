@@ -49,4 +49,19 @@ describe('App', () => {
     ).toBe('https://jackcuthbert.dev')
     expect(screen.getByRole('link', { name: 'Bell 1' })).toBeTruthy()
   })
+
+  it('offers the languages and a link to help translate', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Language: English' }))
+    const english = await screen.findByRole('menuitemradio', {
+      name: 'English',
+    })
+    expect(english.getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByRole('menuitemradio', { name: /System/ })).toBeNull()
+    expect(
+      screen
+        .getByRole('menuitem', { name: 'Help translate' })
+        .getAttribute('href'),
+    ).toBe('https://github.com/JackCuthbert/chill/tree/main/src/locales')
+  })
 })

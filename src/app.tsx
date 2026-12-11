@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconContext } from 'react-icons'
 import { useTranslation } from 'react-i18next'
 import i18n, { resolveLanguage } from './i18n'
+import { LanguageMenu } from './language'
 import { History, Library, Settings } from './pages'
 import { Sit } from './sit'
 import type { StageMode } from './stage'
@@ -64,6 +65,7 @@ export function App() {
               </button>
             ))}
           </nav>
+          <LanguageMenu />
         </header>
         <main className="stage-layer" inert={view !== 'sit'}>
           <Sit onState={setState} away={view !== 'sit'} />
