@@ -4,7 +4,7 @@ Chill is a meditation timer that runs in the browser. It has no server: all data
 
 ## Features
 
-- **Sit:** a timed session with bells at set times, or a session that plays a YouTube video from the library.
+- **Sit:** a timed session with bells at set times, or a session that plays a YouTube video from the library. The Filter button above the videos finds them by title, channel or rough length.
 - **Presets:** saved session settings, in the session sheet. Pick one to use it; rename or delete the one in use.
 - **Library:** YouTube videos to play during a session. The title and channel fill in when a video is added; the length fills in the first time it loads.
 - **History:** sessions of a minute or more, with daily, weekly and monthly totals.

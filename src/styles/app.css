@@ -743,3 +743,37 @@ nav button[aria-current='page'] {
 .page .radios-cards {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
+
+/* the video filter: a search box over the length picks */
+.video-filter .input {
+  width: 100%;
+}
+.video-filter .slider-picks {
+  margin-top: 0;
+}
+.video-filter .panel-foot {
+  border-top: 1px solid var(--line);
+}
+/* shows a filter is on */
+.filter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* the filter opens over the drawer */
+.popover-positioner {
+  z-index: 40;
+}
+.popover {
+  width: min(360px, calc(100vw - 48px));
+  box-shadow: var(--overlay-edge);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s var(--ease);
+}
+.popover[data-starting-style],
+.popover[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
