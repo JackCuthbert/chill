@@ -16,6 +16,7 @@ import {
   getData,
   importFile,
   update,
+  updateVideo,
   useData,
   type Session,
   type Theme,
@@ -179,19 +180,10 @@ async function fetchDetails(id: string) {
     // Offline or blocked: the player fills these in later.
     return
   }
-  update((data) => ({
-    ...data,
-    videos: data.videos.map((v) =>
-      v.youtubeId === id
-        ? {
-            ...v,
-            ...(v.title || !details.title ? {} : { title: details.title }),
-            ...(v.channel || !details.channel
-              ? {}
-              : { channel: details.channel }),
-          }
-        : v,
-    ),
+  updateVideo(id, (v) => ({
+    ...v,
+    ...(v.title || !details.title ? {} : { title: details.title }),
+    ...(v.channel || !details.channel ? {} : { channel: details.channel }),
   }))
 }
 
