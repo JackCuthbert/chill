@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconContext } from 'react-icons'
 import { History, Library, Settings } from './pages'
-import { Sit, type SitState } from './sit'
+import { Sit } from './sit'
+import type { StageMode } from './stage'
 import { useData } from './store'
 
 const VIEWS = ['sit', 'library', 'history', 'settings'] as const
@@ -22,7 +23,7 @@ const fromHash = (): View =>
 
 export function App() {
   const [view, setView] = useState(fromHash)
-  const [state, setState] = useState<SitState>('setup')
+  const [state, setState] = useState<StageMode>('setup')
   const { theme } = useData()
 
   useLayoutEffect(() => {
