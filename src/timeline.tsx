@@ -9,6 +9,7 @@ import {
   tickStep,
   type BellSound,
 } from './model'
+import { cx } from './ui'
 
 const REMOVE_DISTANCE = 28
 
@@ -180,20 +181,23 @@ export function Timeline({
       {offsets.map((t, index) => {
         const kind = index === last ? endSound : sound
         const fixed = index === 0 || index === last
-        const classes = [
-          'chill-track-bell',
-          `chill-bell-${kind}`,
-          fixed && 'chill-track-bell-fixed',
-          index === selected && 'chill-track-bell-selected',
-          index === drag?.index && 'chill-track-bell-drag',
-          index === drag?.index && drag.removing && 'chill-track-bell-removing',
-        ]
         return (
           <button
+            // A bell keeps its index while it is dragged; its time changes.
+            // oxlint-disable-next-line react/no-array-index-key
             key={index}
             type="button"
             data-bell={index}
-            className={classes.filter(Boolean).join(' ')}
+            className={cx(
+              'chill-track-bell',
+              `chill-bell-${kind}`,
+              fixed && 'chill-track-bell-fixed',
+              index === selected && 'chill-track-bell-selected',
+              index === drag?.index && 'chill-track-bell-drag',
+              index === drag?.index &&
+                drag.removing &&
+                'chill-track-bell-removing',
+            )}
             style={{ left: percent(t) }}
             aria-label={`${BELLS[kind].name} at ${formatClock(t)}`}
             tabIndex={fixed ? -1 : 0}
