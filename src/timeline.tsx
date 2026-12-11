@@ -49,6 +49,10 @@ export function Timeline({
   const [drag, setDrag] = useState<Drag | null>(null)
   const [ghost, setGhost] = useState<number | null>(null)
   const [hovered, setHovered] = useState<number | null>(null)
+  // Counts bells dragged off. It is part of each bell's key, so after a
+  // removal the bells mount fresh: otherwise the bell after the removed one
+  // takes over its element and animates out of the dragged-off position.
+  const [removals, setRemovals] = useState(0)
   const minutes = duration / 60
   const last = offsets.length - 1
   const percent = (at: number) => `${(at / duration) * 100}%`
@@ -107,6 +111,9 @@ export function Timeline({
     if (drag?.removing) {
       onChange(removeBell(offsets, drag.index))
       onSelect(null)
+      // The hovered index now names the bell after the removed one.
+      setHovered(null)
+      setRemovals((n) => n + 1)
     }
     setDrag(null)
   }
@@ -187,7 +194,7 @@ export function Timeline({
           <button
             // A bell keeps its index while it is dragged; its time changes.
             // oxlint-disable-next-line react/no-array-index-key
-            key={index}
+            key={`${removals}-${index}`}
             type="button"
             data-bell={index}
             className={cx(
