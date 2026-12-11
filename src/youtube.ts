@@ -59,7 +59,10 @@ export function loadYouTube(): Promise<YTNamespace> {
   return loading
 }
 
-const VIDEO_ID = /^[\w-]{11}$/
+export const VIDEO_ID = /^[\w-]{11}$/
+export const thumbnail = (id: string) =>
+  `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+
 const YOUTUBE_HOST = /^(www\.|m\.)?youtube\.com$/
 
 export function parseVideoId(text: string): string | null {
