@@ -487,6 +487,9 @@
 .skeleton-text span {
   color: var(--muted);
 }
+.skeleton-text .btn {
+  margin-top: 10px;
+}
 
 /* slider: a thin groove with a flat fill */
 .slider {

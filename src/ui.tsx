@@ -396,9 +396,11 @@ export function Empty({ children }: { children: ReactNode }) {
 export function SkeletonEmpty({
   title,
   children,
+  action,
 }: {
   title: string
   children: ReactNode
+  action?: ReactNode
 }) {
   return (
     <div className="skeleton-empty">
@@ -410,6 +412,7 @@ export function SkeletonEmpty({
       <div className="skeleton-text">
         <strong>{title}</strong>
         <span>{children}</span>
+        {action}
       </div>
     </div>
   )

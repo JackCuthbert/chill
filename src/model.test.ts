@@ -11,6 +11,7 @@ import {
   intervalOf,
   intervalOptions,
   moveBell,
+  nearLength,
   parseClock,
   patternLabel,
   placeBells,
@@ -205,5 +206,19 @@ describe('breath', () => {
     expect(breath(2)).toBeCloseTo(0.5)
     expect(breath(7)).toBeCloseTo(0.5)
     expect(breath(14)).toBe(1)
+  })
+})
+
+describe('nearLength', () => {
+  it('matches the length a video rounds to', () => {
+    expect(nearLength(14 * 60, 15)).toBe(true)
+    expect(nearLength(14 * 60, 10)).toBe(false)
+    expect(nearLength(17 * 60 + 29, 15)).toBe(true)
+    expect(nearLength(17 * 60 + 30, 20)).toBe(true)
+  })
+
+  it('puts short videos in the first length and long ones in the last', () => {
+    expect(nearLength(5 * 60, 10)).toBe(true)
+    expect(nearLength(60 * 60, 25)).toBe(true)
   })
 })

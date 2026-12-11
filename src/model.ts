@@ -62,6 +62,17 @@ export const SEEDS: Seed[] = [
 
 export const DURATIONS = [5, 10, 15, 20, 30, 45, 60]
 export const WARMUPS = [0, 5, 10, 30]
+// Rough video lengths to filter by, in minutes.
+export const VIDEO_LENGTHS = [10, 15, 20, 25]
+
+// A video matches the length it rounds to; the first and last also take
+// anything shorter or longer.
+export function nearLength(seconds: number, minutes: number): boolean {
+  const near = Math.round(seconds / 300) * 5
+  const first = Math.min(...VIDEO_LENGTHS)
+  const last = Math.max(...VIDEO_LENGTHS)
+  return Math.min(Math.max(near, first), last) === minutes
+}
 
 const EVERY = [5, 10, 15, 20, 30] as const
 

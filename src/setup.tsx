@@ -3,6 +3,7 @@ import {
   LuCheck,
   LuLandmark,
   LuLeaf,
+  LuListFilter,
   LuMonitorPlay,
   LuPencil,
   LuPlay,
@@ -13,15 +14,18 @@ import {
 } from 'react-icons/lu'
 import { useEffect, useState } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
+import { Popover } from '@base-ui/react/popover'
 import {
   BELLS,
   DURATIONS,
   SOUNDS,
+  VIDEO_LENGTHS,
   WARMUPS,
   formatClock,
   intervalOf,
   intervalOptions,
   patternLabel,
+  nearLength,
   placeBells,
   type BellSound,
   type Interval,
@@ -138,6 +142,9 @@ export function SetupSheet({
   const [splitPicked, setSplitPicked] = useState(false)
   const split = splitPicked || setup.sound !== setup.endSound
   const [customPicked, setCustomPicked] = useState(false)
+  const [query, setQuery] = useState('')
+  const [length, setLength] = useState<number | null>(null)
+  const [filtering, setFiltering] = useState(false)
   const current = presets.find((p) => sameSetup(p.setup, setup))
   const duration = setup.minutes * 60
   const interval = intervalOf(setup.offsets, duration)
@@ -176,6 +183,19 @@ export function SetupSheet({
   }
 
   const usable = videos.filter((v) => !v.unavailable)
+  const q = query.trim().toLowerCase()
+  const filtered = q !== '' || length !== null
+  const clearFilter = () => {
+    setQuery('')
+    setLength(null)
+  }
+  const shown = usable.filter(
+    (v) =>
+      `${v.title ?? ''} ${v.channel ?? ''}`.toLowerCase().includes(q) &&
+      (length === null ||
+        (v.durationSeconds !== undefined &&
+          nearLength(v.durationSeconds, length))),
+  )
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="right">
@@ -335,27 +355,125 @@ export function SetupSheet({
                 </Panel>
               </Section>
               {setup.source === 'video' ? (
-                <Section title="Video">
+                <Section
+                  title="Video"
+                  aside={
+                    usable.length > 0 ? (
+                      <Popover.Root
+                        open={filtering}
+                        onOpenChange={setFiltering}
+                      >
+                        <Popover.Trigger
+                          className={buttonClass(
+                            filtering ? 'secondary' : 'ghost',
+                            'sm',
+                          )}
+                        >
+                          <LuListFilter />
+                          Filter
+                          {filtered ? (
+                            <span
+                              className="filter-dot"
+                              role="img"
+                              aria-label="Filters on"
+                            />
+                          ) : null}
+                        </Popover.Trigger>
+                        <Popover.Portal>
+                          <Popover.Positioner
+                            className="popover-positioner"
+                            side="bottom"
+                            align="end"
+                            sideOffset={8}
+                          >
+                            <Popover.Popup className="panel popover video-filter">
+                              <Field label="Search">
+                                <Input
+                                  type="search"
+                                  aria-label="Filter videos"
+                                  placeholder="Title or channel"
+                                  value={query}
+                                  onChange={(e) => setQuery(e.target.value)}
+                                />
+                              </Field>
+                              <Field
+                                label="Length"
+                                value={
+                                  length === null
+                                    ? 'Any'
+                                    : `~${length}${length === VIDEO_LENGTHS.at(-1) ? '+' : ''} min`
+                                }
+                              >
+                                <div
+                                  className="slider-picks"
+                                  role="group"
+                                  aria-label="Video length"
+                                >
+                                  {[null, ...VIDEO_LENGTHS].map((minutes) => (
+                                    <button
+                                      key={minutes ?? 'any'}
+                                      type="button"
+                                      className="slider-pick"
+                                      aria-pressed={minutes === length}
+                                      onClick={() => setLength(minutes)}
+                                    >
+                                      {minutes === null ? 'Any' : `${minutes}m`}
+                                    </button>
+                                  ))}
+                                </div>
+                              </Field>
+                              <div className="panel-foot">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={!filtered}
+                                  onClick={clearFilter}
+                                >
+                                  Clear
+                                </Button>
+                              </div>
+                            </Popover.Popup>
+                          </Popover.Positioner>
+                        </Popover.Portal>
+                      </Popover.Root>
+                    ) : null
+                  }
+                >
                   {usable.length === 0 ? (
                     <SkeletonEmpty title="No videos yet">
                       Add one on the Library page.
                     </SkeletonEmpty>
                   ) : (
-                    <RadioList
-                      layout="cards"
-                      wide
-                      label="Video"
-                      value={setup.videoId}
-                      options={usable.map((v) => ({
-                        value: v.youtubeId,
-                        image: `https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`,
-                        label: v.title ?? v.youtubeId,
-                        meta: v.durationSeconds
-                          ? formatClock(v.durationSeconds)
-                          : 'Length not known yet',
-                      }))}
-                      onChange={(videoId) => change({ videoId })}
-                    />
+                    <>
+                      {shown.length === 0 ? (
+                        <SkeletonEmpty
+                          title="No videos match"
+                          action={
+                            <Button size="sm" onClick={clearFilter}>
+                              Clear filter
+                            </Button>
+                          }
+                        >
+                          Try another search or length.
+                        </SkeletonEmpty>
+                      ) : (
+                        <RadioList
+                          layout="cards"
+                          wide
+                          label="Video"
+                          value={setup.videoId}
+                          options={shown.map((v) => ({
+                            value: v.youtubeId,
+                            image: `https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`,
+                            label: v.title ?? v.youtubeId,
+                            meta: v.durationSeconds
+                              ? formatClock(v.durationSeconds)
+                              : 'Length not known yet',
+                          }))}
+                          onChange={(videoId) => change({ videoId })}
+                        />
+                      )}
+                    </>
                   )}
                 </Section>
               ) : null}
