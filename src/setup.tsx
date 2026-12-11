@@ -123,6 +123,265 @@ const bellOptions: RadioOption<BellSound>[] = SOUNDS.map((s) => {
   }
 })
 
+function PresetSection({
+  current,
+  onPick,
+}: {
+  current: Preset | undefined
+  onPick: (preset: Preset) => void
+}) {
+  const { presets, videos } = useData()
+  const [editing, setEditing] = useState(false)
+  const [removing, setRemoving] = useState<Preset | null>(null)
+  const meta = (p: Preset) =>
+    summary(p.setup, videos.find((v) => v.youtubeId === p.setup.videoId)?.title)
+
+  // An empty name keeps the old one.
+  const renamePreset = (id: string, field: HTMLElement) => {
+    const name = field.textContent.trim()
+    if (!name) {
+      field.textContent = presets.find((p) => p.id === id)?.name ?? ''
+      return
+    }
+    update((data) => ({
+      ...data,
+      presets: data.presets.map((p) => (p.id === id ? { ...p, name } : p)),
+    }))
+  }
+
+  return (
+    <>
+      <Section
+        title="Preset"
+        aside={
+          <Button
+            size="sm"
+            variant={editing ? 'secondary' : 'ghost'}
+            onClick={() => setEditing(!editing)}
+          >
+            {editing ? <LuCheck /> : <LuPencil />}
+            {editing ? 'Done' : 'Edit'}
+          </Button>
+        }
+      >
+        {editing ? (
+          // Same cards as the radio list, so nothing moves: the
+          // name becomes editable and the dot becomes Delete.
+          <div className="radios radios-cards radios-wide radios-editing">
+            {presets.map((p) => (
+              <div className="radio" key={p.id}>
+                <span className="radio-text">
+                  <span
+                    className="radio-label"
+                    role="textbox"
+                    aria-label={`Name of ${p.name}`}
+                    contentEditable="plaintext-only"
+                    suppressContentEditableWarning
+                    onBlur={(e) => renamePreset(p.id, e.currentTarget)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        e.currentTarget.blur()
+                      }
+                      if (e.key === 'Escape') {
+                        e.stopPropagation()
+                        e.currentTarget.textContent = p.name
+                        e.currentTarget.blur()
+                      }
+                    }}
+                  >
+                    {p.name}
+                  </span>
+                  <span className="radio-meta">{meta(p)}</span>
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="radio-delete"
+                  aria-label={`Delete ${p.name}`}
+                  onClick={() => setRemoving(p)}
+                >
+                  <LuTrash2 />
+                </Button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <RadioList
+            layout="cards"
+            wide
+            label="Preset"
+            value={current?.id ?? null}
+            options={presets.map((p) => ({
+              value: p.id,
+              label: p.name,
+              meta: meta(p),
+            }))}
+            onChange={(id) => {
+              const preset = presets.find((p) => p.id === id)
+              if (preset) onPick(preset)
+            }}
+          />
+        )}
+      </Section>
+      <Confirm
+        open={removing !== null}
+        title="Delete preset?"
+        description={`Delete ${removing?.name ?? 'this preset'}? Your current session settings stay as they are.`}
+        action="Delete"
+        onConfirm={() => {
+          const id = removing?.id
+          update((data) => ({
+            ...data,
+            presets: data.presets.filter((p) => p.id !== id),
+          }))
+          setRemoving(null)
+        }}
+        onClose={() => setRemoving(null)}
+      />
+    </>
+  )
+}
+
+function VideoSection({ videoId }: { videoId: string | null }) {
+  const { videos } = useData()
+  const [query, setQuery] = useState('')
+  const [length, setLength] = useState<number | null>(null)
+  const [filtering, setFiltering] = useState(false)
+  const usable = videos.filter((v) => !v.unavailable)
+  const q = query.trim().toLowerCase()
+  const filtered = q !== '' || length !== null
+  const clearFilter = () => {
+    setQuery('')
+    setLength(null)
+  }
+  const shown = usable.filter(
+    (v) =>
+      `${v.title ?? ''} ${v.channel ?? ''}`.toLowerCase().includes(q) &&
+      (length === null ||
+        (v.durationSeconds !== undefined &&
+          nearLength(v.durationSeconds, length))),
+  )
+
+  return (
+    <Section
+      title="Video"
+      aside={
+        usable.length > 0 ? (
+          <Popover.Root open={filtering} onOpenChange={setFiltering}>
+            <Popover.Trigger
+              className={buttonClass(filtering ? 'secondary' : 'ghost', 'sm')}
+            >
+              <LuListFilter />
+              Filter
+              {filtered ? (
+                <span
+                  className="filter-dot"
+                  role="img"
+                  aria-label="Filters on"
+                />
+              ) : null}
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner
+                className="popover-positioner"
+                side="bottom"
+                align="end"
+                sideOffset={8}
+              >
+                <Popover.Popup className="panel popover video-filter">
+                  <Field label="Search">
+                    <Input
+                      type="search"
+                      aria-label="Filter videos"
+                      placeholder="Title or channel"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </Field>
+                  <Field
+                    label="Length"
+                    value={
+                      length === null
+                        ? 'Any'
+                        : `~${length}${length === VIDEO_LENGTHS.at(-1) ? '+' : ''} min`
+                    }
+                  >
+                    <div
+                      className="slider-picks"
+                      role="group"
+                      aria-label="Video length"
+                    >
+                      {[null, ...VIDEO_LENGTHS].map((minutes) => (
+                        <button
+                          key={minutes ?? 'any'}
+                          type="button"
+                          className="slider-pick"
+                          aria-pressed={minutes === length}
+                          onClick={() => setLength(minutes)}
+                        >
+                          {minutes === null ? 'Any' : `${minutes}m`}
+                        </button>
+                      ))}
+                    </div>
+                  </Field>
+                  <div className="panel-foot">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={!filtered}
+                      onClick={clearFilter}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        ) : null
+      }
+    >
+      {usable.length === 0 ? (
+        <SkeletonEmpty title="No videos yet">
+          Add one on the Library page.
+        </SkeletonEmpty>
+      ) : (
+        <>
+          {shown.length === 0 ? (
+            <SkeletonEmpty
+              title="No videos match"
+              action={
+                <Button size="sm" onClick={clearFilter}>
+                  Clear filter
+                </Button>
+              }
+            >
+              Try another search or length.
+            </SkeletonEmpty>
+          ) : (
+            <RadioList
+              layout="cards"
+              wide
+              label="Video"
+              value={videoId}
+              options={shown.map((v) => ({
+                value: v.youtubeId,
+                image: thumbnail(v.youtubeId),
+                label: v.title ?? v.youtubeId,
+                meta: v.durationSeconds
+                  ? formatClock(v.durationSeconds)
+                  : 'Length not known yet',
+              }))}
+              onChange={(id) => change({ videoId: id })}
+            />
+          )}
+        </>
+      )}
+    </Section>
+  )
+}
+
 export function SetupSheet({
   open,
   onOpenChange,
@@ -134,18 +393,13 @@ export function SetupSheet({
   onBegin: () => void
   blocked: string | undefined
 }) {
-  const { setup, presets, videos, volume } = useData()
+  const { setup, presets, volume } = useData()
   const [naming, setNaming] = useState<string | null>(null)
-  const [editing, setEditing] = useState(false)
-  const [removing, setRemoving] = useState<Preset | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   // Off with matching bells shows the closing bell cards before one is picked.
   const [splitPicked, setSplitPicked] = useState(false)
   const split = splitPicked || setup.sound !== setup.endSound
   const [customPicked, setCustomPicked] = useState(false)
-  const [query, setQuery] = useState('')
-  const [length, setLength] = useState<number | null>(null)
-  const [filtering, setFiltering] = useState(false)
   const current = presets.find((p) => sameSetup(p.setup, setup))
   const duration = setup.minutes * 60
   const interval = intervalOf(setup.offsets, duration)
@@ -169,34 +423,6 @@ export function SetupSheet({
     }))
     setNaming(null)
   }
-
-  // An empty name keeps the old one.
-  const renamePreset = (id: string, field: HTMLElement) => {
-    const name = field.textContent.trim()
-    if (!name) {
-      field.textContent = presets.find((p) => p.id === id)?.name ?? ''
-      return
-    }
-    update((data) => ({
-      ...data,
-      presets: data.presets.map((p) => (p.id === id ? { ...p, name } : p)),
-    }))
-  }
-
-  const usable = videos.filter((v) => !v.unavailable)
-  const q = query.trim().toLowerCase()
-  const filtered = q !== '' || length !== null
-  const clearFilter = () => {
-    setQuery('')
-    setLength(null)
-  }
-  const shown = usable.filter(
-    (v) =>
-      `${v.title ?? ''} ${v.channel ?? ''}`.toLowerCase().includes(q) &&
-      (length === null ||
-        (v.durationSeconds !== undefined &&
-          nearLength(v.durationSeconds, length))),
-  )
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="right">
@@ -237,96 +463,14 @@ export function SetupSheet({
                 />
               </Section>
               {setup.source === 'bells' && presets.length > 0 ? (
-                <Section
-                  title="Preset"
-                  aside={
-                    <Button
-                      size="sm"
-                      variant={editing ? 'secondary' : 'ghost'}
-                      onClick={() => setEditing(!editing)}
-                    >
-                      {editing ? <LuCheck /> : <LuPencil />}
-                      {editing ? 'Done' : 'Edit'}
-                    </Button>
-                  }
-                >
-                  {editing ? (
-                    // Same cards as the radio list, so nothing moves: the
-                    // name becomes editable and the dot becomes Delete.
-                    <div className="radios radios-cards radios-wide radios-editing">
-                      {presets.map((p) => (
-                        <div className="radio" key={p.id}>
-                          <span className="radio-text">
-                            <span
-                              className="radio-label"
-                              role="textbox"
-                              aria-label={`Name of ${p.name}`}
-                              contentEditable="plaintext-only"
-                              suppressContentEditableWarning
-                              onBlur={(e) =>
-                                renamePreset(p.id, e.currentTarget)
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault()
-                                  e.currentTarget.blur()
-                                }
-                                if (e.key === 'Escape') {
-                                  e.stopPropagation()
-                                  e.currentTarget.textContent = p.name
-                                  e.currentTarget.blur()
-                                }
-                              }}
-                            >
-                              {p.name}
-                            </span>
-                            <span className="radio-meta">
-                              {summary(
-                                p.setup,
-                                videos.find(
-                                  (v) => v.youtubeId === p.setup.videoId,
-                                )?.title,
-                              )}
-                            </span>
-                          </span>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="radio-delete"
-                            aria-label={`Delete ${p.name}`}
-                            onClick={() => setRemoving(p)}
-                          >
-                            <LuTrash2 />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <RadioList
-                      layout="cards"
-                      wide
-                      label="Preset"
-                      value={current?.id ?? null}
-                      options={presets.map((p) => ({
-                        value: p.id,
-                        label: p.name,
-                        meta: summary(
-                          p.setup,
-                          videos.find((v) => v.youtubeId === p.setup.videoId)
-                            ?.title,
-                        ),
-                      }))}
-                      onChange={(id) => {
-                        const preset = presets.find((p) => p.id === id)
-                        if (preset) {
-                          setSelected(null)
-                          setCustomPicked(false)
-                          change(preset.setup)
-                        }
-                      }}
-                    />
-                  )}
-                </Section>
+                <PresetSection
+                  current={current}
+                  onPick={(preset) => {
+                    setSelected(null)
+                    setCustomPicked(false)
+                    change(preset.setup)
+                  }}
+                />
               ) : null}
 
               {/* keyed so the section animates in again when the type changes */}
@@ -356,127 +500,7 @@ export function SetupSheet({
                 </Panel>
               </Section>
               {setup.source === 'video' ? (
-                <Section
-                  title="Video"
-                  aside={
-                    usable.length > 0 ? (
-                      <Popover.Root
-                        open={filtering}
-                        onOpenChange={setFiltering}
-                      >
-                        <Popover.Trigger
-                          className={buttonClass(
-                            filtering ? 'secondary' : 'ghost',
-                            'sm',
-                          )}
-                        >
-                          <LuListFilter />
-                          Filter
-                          {filtered ? (
-                            <span
-                              className="filter-dot"
-                              role="img"
-                              aria-label="Filters on"
-                            />
-                          ) : null}
-                        </Popover.Trigger>
-                        <Popover.Portal>
-                          <Popover.Positioner
-                            className="popover-positioner"
-                            side="bottom"
-                            align="end"
-                            sideOffset={8}
-                          >
-                            <Popover.Popup className="panel popover video-filter">
-                              <Field label="Search">
-                                <Input
-                                  type="search"
-                                  aria-label="Filter videos"
-                                  placeholder="Title or channel"
-                                  value={query}
-                                  onChange={(e) => setQuery(e.target.value)}
-                                />
-                              </Field>
-                              <Field
-                                label="Length"
-                                value={
-                                  length === null
-                                    ? 'Any'
-                                    : `~${length}${length === VIDEO_LENGTHS.at(-1) ? '+' : ''} min`
-                                }
-                              >
-                                <div
-                                  className="slider-picks"
-                                  role="group"
-                                  aria-label="Video length"
-                                >
-                                  {[null, ...VIDEO_LENGTHS].map((minutes) => (
-                                    <button
-                                      key={minutes ?? 'any'}
-                                      type="button"
-                                      className="slider-pick"
-                                      aria-pressed={minutes === length}
-                                      onClick={() => setLength(minutes)}
-                                    >
-                                      {minutes === null ? 'Any' : `${minutes}m`}
-                                    </button>
-                                  ))}
-                                </div>
-                              </Field>
-                              <div className="panel-foot">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  disabled={!filtered}
-                                  onClick={clearFilter}
-                                >
-                                  Clear
-                                </Button>
-                              </div>
-                            </Popover.Popup>
-                          </Popover.Positioner>
-                        </Popover.Portal>
-                      </Popover.Root>
-                    ) : null
-                  }
-                >
-                  {usable.length === 0 ? (
-                    <SkeletonEmpty title="No videos yet">
-                      Add one on the Library page.
-                    </SkeletonEmpty>
-                  ) : (
-                    <>
-                      {shown.length === 0 ? (
-                        <SkeletonEmpty
-                          title="No videos match"
-                          action={
-                            <Button size="sm" onClick={clearFilter}>
-                              Clear filter
-                            </Button>
-                          }
-                        >
-                          Try another search or length.
-                        </SkeletonEmpty>
-                      ) : (
-                        <RadioList
-                          layout="cards"
-                          wide
-                          label="Video"
-                          value={setup.videoId}
-                          options={shown.map((v) => ({
-                            value: v.youtubeId,
-                            image: thumbnail(v.youtubeId),
-                            label: v.title ?? v.youtubeId,
-                            meta: v.durationSeconds
-                              ? formatClock(v.durationSeconds)
-                              : 'Length not known yet',
-                          }))}
-                          onChange={(videoId) => change({ videoId })}
-                        />
-                      )}
-                    </>
-                  )}
-                </Section>
+                <VideoSection videoId={setup.videoId} />
               ) : null}
 
               {setup.source === 'bells' ? (
@@ -645,21 +669,6 @@ export function SetupSheet({
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
-      <Confirm
-        open={removing !== null}
-        title="Delete preset?"
-        description={`Delete ${removing?.name ?? 'this preset'}? Your current session settings stay as they are.`}
-        action="Delete"
-        onConfirm={() => {
-          const id = removing?.id
-          update((data) => ({
-            ...data,
-            presets: data.presets.filter((p) => p.id !== id),
-          }))
-          setRemoving(null)
-        }}
-        onClose={() => setRemoving(null)}
-      />
     </Drawer.Root>
   )
 }
