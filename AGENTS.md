@@ -59,4 +59,4 @@ Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check
 
 ## Documentation
 
-Keep `README.md` to a screenshot and a short description. Put everything an agent needs in this file. Docs describe what the app does now.
+Keep `README.md` to a screenshot, a short description and a collapsed Screenshots section. The section's images are in `docs/screenshots`, taken at 1440 x 900 at 2x with sample data. Put everything an agent needs in this file. Docs describe what the app does now.
