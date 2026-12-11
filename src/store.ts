@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { SEEDS, SOUNDS, WARMUPS, placeBells, type BellSound } from './model'
+import { VIDEO_ID } from './youtube'
 
 export const MIN_MINUTES = 1
 export const MAX_MINUTES = 120
@@ -107,7 +108,6 @@ const isDate = (v: unknown): v is string =>
   str(v) && !Number.isNaN(Date.parse(v))
 const isSource = (v: unknown): v is Setup['source'] =>
   v === 'bells' || v === 'video'
-const VIDEO_ID = /^[\w-]{11}$/
 
 const ascending = (offsets: number[]) =>
   offsets.every((t, i) => i === 0 || t > (offsets[i - 1] ?? -1))

@@ -37,7 +37,7 @@ import {
   Section,
   SkeletonEmpty,
 } from './ui'
-import { parseVideoId } from './youtube'
+import { parseVideoId, thumbnail } from './youtube'
 
 function Page({
   title,
@@ -268,7 +268,7 @@ export function Library() {
                     className="thumb"
                     alt=""
                     loading="lazy"
-                    src={`https://i.ytimg.com/vi/${video.youtubeId}/mqdefault.jpg`}
+                    src={thumbnail(video.youtubeId)}
                   />
                 }
                 name={

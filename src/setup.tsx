@@ -58,6 +58,7 @@ import {
   buttonClass,
   type RadioOption,
 } from './ui'
+import { thumbnail } from './youtube'
 
 export const bellName = (sound: BellSound) =>
   BELLS[sound].name.replace(/ Bell$/, '')
@@ -464,7 +465,7 @@ export function SetupSheet({
                           value={setup.videoId}
                           options={shown.map((v) => ({
                             value: v.youtubeId,
-                            image: `https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`,
+                            image: thumbnail(v.youtubeId),
                             label: v.title ?? v.youtubeId,
                             meta: v.durationSeconds
                               ? formatClock(v.durationSeconds)
