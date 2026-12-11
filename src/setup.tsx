@@ -12,7 +12,7 @@ import {
   LuWaves,
   LuX,
 } from 'react-icons/lu'
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Drawer } from '@base-ui/react/drawer'
 import { Popover } from '@base-ui/react/popover'
@@ -422,19 +422,34 @@ export function SetupSheet({
   const [splitPicked, setSplitPicked] = useState(false)
   const split = splitPicked || setup.sound !== setup.endSound
   const [customPicked, setCustomPicked] = useState(false)
+  // The length the pattern cards follow while the slider moves, so cards do
+  // not flash in and out at each step. Null when the slider is at rest.
+  const [held, setHeld] = useState<number | null>(null)
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const patterns = intervalOptions(held ?? setup.minutes)
   const current = presets.find((p) => sameSetup(p.setup, setup))
   const duration = setup.minutes * 60
   const interval = intervalOf(setup.offsets, duration)
   const custom =
     customPicked ||
     interval === null ||
-    !intervalOptions(setup.minutes).some((o) => o.value === interval)
+    !patterns.some((o) => o.value === interval)
 
-  const setMinutes = (minutes: number) => {
+  // The slider waits before the cards change; the pick buttons do not.
+  const setMinutes = (minutes: number, wait = 300) => {
     const keep = interval ?? 0
-    const fits = intervalOptions(minutes).some((o) => o.value === keep)
+    const fits = keep === 0 || keep === 'half' || keep < minutes
     setSelected(null)
+    setHeld((h) => h ?? setup.minutes)
     change({ minutes, offsets: placeBells(minutes * 60, fits ? keep : 0) })
+    clearTimeout(settle.current)
+    settle.current = setTimeout(() => {
+      // Bells that do not divide the new length evenly go back to start and end.
+      if (!intervalOptions(minutes).some((o) => o.value === keep))
+        change({ offsets: placeBells(minutes * 60, 0) })
+      // A transition, so the cards animate in and out.
+      startTransition(() => setHeld(null))
+    }, wait)
   }
   const savePreset = () => {
     const name = naming?.trim()
@@ -512,6 +527,7 @@ export function SetupSheet({
                         value={setup.minutes}
                         onChange={setMinutes}
                         picks={DURATIONS}
+                        onPick={(m) => setMinutes(m, 0)}
                       />
                     </Field>
                   ) : null}
@@ -544,7 +560,7 @@ export function SetupSheet({
                       label={t('setup.bellPattern')}
                       value={custom ? CUSTOM : intervalKey(interval ?? 0)}
                       options={[
-                        ...intervalOptions(setup.minutes).map((o) => ({
+                        ...patterns.map((o) => ({
                           value: intervalKey(o.value),
                           label: o.label,
                           extra: preview(
@@ -579,7 +595,7 @@ export function SetupSheet({
                       onChange={(key) => {
                         setSelected(null)
                         if (key === CUSTOM) return setCustomPicked(true)
-                        const picked = intervalOptions(setup.minutes).find(
+                        const picked = patterns.find(
                           (o) => intervalKey(o.value) === key,
                         )
                         if (!picked) return
