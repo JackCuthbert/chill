@@ -324,9 +324,9 @@
   inset: 0;
   z-index: -1;
   background: linear-gradient(
-    rgb(0 0 0 / 0.1),
-    rgb(0 0 0 / 0.6) 40%,
-    rgb(0 0 0 / 0.9)
+    rgb(0 0 0 / 0.05),
+    rgb(0 0 0 / 0.45) 40%,
+    rgb(0 0 0 / 0.8)
   );
 }
 .radios-cards .radio-image .radio-label {
@@ -340,13 +340,24 @@
 .radios-cards .radio-image .radio-meta {
   color: rgb(255 255 255 / 0.85);
 }
-/* an outline paints above the fade, where the inset ring would not */
+/* the ring sits outside the card, on the page, where a dark picture
+   cannot hide it */
 .radios-cards .radio-image:has(input:checked) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .radios-cards .radio-image .radio-dot {
   box-shadow: inset 0 0 0 1.5px #fff;
+}
+.radios-cards .radio-image:has(input:checked) .radio-dot {
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23437650' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .radios-cards .radio-wide {
   grid-column: 1 / -1;
