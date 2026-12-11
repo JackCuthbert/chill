@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { AMBIENCE, sameMix, type Mix } from './ambience'
 import { SEEDS, SOUNDS, WARMUPS, placeBells, type BellSound } from './model'
 import i18n, { LANGUAGES } from './i18n'
 import { VIDEO_ID } from './youtube'
@@ -14,6 +15,12 @@ export interface Setup {
   sound: BellSound
   endSound: BellSound
   warmup: number
+  // Bells sessions only: the sounds, and a video marked for bells that plays
+  // under them at its volume (1 to 100), fading in and out unless fade is off.
+  ambience: Mix
+  ambienceVideo: { id: string; volume: number; fade: boolean } | null
+  // Video sessions only: the video's volume (1 to 100).
+  videoVolume: number
 }
 
 export interface Preset {
@@ -27,6 +34,8 @@ export interface Video {
   title?: string
   channel?: string
   durationSeconds?: number
+  // Marked for bells: it plays under a bells session, as its background video.
+  bells?: boolean
   unavailable: boolean
   useCount: number
   lastUsedAt?: string
@@ -83,6 +92,9 @@ const seedPresets = (): Preset[] =>
       sound: seed.sound,
       endSound: seed.endSound,
       warmup: 10,
+      ambience: {},
+      ambienceVideo: null,
+      videoVolume: 100,
     },
   }))
 
@@ -124,6 +136,19 @@ const offsetsFor = (v: unknown, duration: number): v is number[] =>
   v.at(-1) === duration &&
   ascending(v)
 
+// Older data has no mix; a bad one becomes silence rather than dropping the setup.
+const readMix = (v: unknown): Mix =>
+  isObj(v)
+    ? Object.fromEntries(
+        AMBIENCE.flatMap((id) => (int(v[id], 1, 100) ? [[id, v[id]]] : [])),
+      )
+    : {}
+
+const readAmbienceVideo = (v: unknown): Setup['ambienceVideo'] =>
+  isObj(v) && str(v['id']) && VIDEO_ID.test(v['id']) && int(v['volume'], 1, 100)
+    ? { id: v['id'], volume: v['volume'], fade: v['fade'] !== false }
+    : null
+
 export function readSetup(v: unknown): Setup | null {
   if (!isObj(v)) return null
   const { source, videoId, minutes, offsets, sound, endSound, warmup } = v
@@ -138,6 +163,7 @@ export function readSetup(v: unknown): Setup | null {
     !WARMUPS.includes(warmup)
   )
     return null
+  const ambienceVideo = readAmbienceVideo(v['ambienceVideo'])
   return {
     source,
     videoId,
@@ -146,6 +172,10 @@ export function readSetup(v: unknown): Setup | null {
     sound,
     endSound,
     warmup,
+    // The sounds and a background video do not play together; the video wins.
+    ambience: ambienceVideo ? {} : readMix(v['ambience']),
+    ambienceVideo,
+    videoVolume: int(v['videoVolume'], 1, 100) ? v['videoVolume'] : 100,
   }
 }
 
@@ -176,6 +206,7 @@ function readVideo(v: unknown): Video | null {
     ...(str(channel) ? { channel } : {}),
     ...(int(durationSeconds, 1, 86_400) ? { durationSeconds } : {}),
     ...(isDate(lastUsedAt) ? { lastUsedAt } : {}),
+    ...(v['bells'] === true ? { bells: true } : {}),
   }
 }
 
@@ -347,5 +378,11 @@ export const sameSetup = (a: Setup, b: Setup) =>
   a.sound === b.sound &&
   a.endSound === b.endSound &&
   a.warmup === b.warmup &&
+  sameMix(a.ambience, b.ambience) &&
+  a.ambienceVideo?.id === b.ambienceVideo?.id &&
+  a.ambienceVideo?.volume === b.ambienceVideo?.volume &&
+  a.ambienceVideo?.fade === b.ambienceVideo?.fade &&
+  // Only a video session plays at this volume.
+  (a.source !== 'video' || a.videoVolume === b.videoVolume) &&
   a.offsets.length === b.offsets.length &&
   a.offsets.every((t, i) => t === b.offsets[i])

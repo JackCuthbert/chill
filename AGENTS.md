@@ -6,28 +6,28 @@ Chill is a meditation timer that runs in the browser. It has no server: all data
 
 `docs/` describes the app as it is now. It is a living document: when a change alters what the app does or how it works, update the matching doc in the same change. Read the doc for the area you are working on before you change it.
 
-| Doc | What it covers |
-|---|---|
-| [`docs/features.md`](docs/features.md) | What each page and feature does, and where data is kept |
-| [`docs/translations.md`](docs/translations.md) | How text is translated, the language files, detection and the language menu |
-| [`docs/design.md`](docs/design.md) | Typeface, design tokens, shared components and colour roles |
-| [`docs/icons.md`](docs/icons.md) | Icons, link previews, meta tags and README screenshots |
+| Doc                                            | What it covers                                                                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/features.md`](docs/features.md)         | What each page and feature does, and where data is kept                                                                                              |
+| [`docs/translations.md`](docs/translations.md) | How text is translated, the language files, detection and the language menu                                                                          |
+| [`docs/design.md`](docs/design.md)             | Typeface, design tokens, shared components, colour roles, and how the session sheet animates: read it before you add or change anything in the sheet |
+| [`docs/icons.md`](docs/icons.md)               | Icons, link previews, meta tags and README screenshots                                                                                               |
 
 ## Tasks
 
 Run each task with `mise run <task>`. Run `npm install` first.
 
-| Task | What it does |
-|---|---|
-| `dev` | Run the development server |
-| `build` | Type-check and build the app into `dist` |
-| `preview` | Serve the built app from `dist` |
-| `typecheck` | Type-check the app and tooling |
-| `lint` | Lint the source with oxlint |
-| `format` | Format the source with oxfmt |
-| `format-check` | Check the source formatting |
-| `test` | Run the tests with Vitest |
-| `check` | Run typecheck, lint, format-check, test and build |
+| Task           | What it does                                      |
+| -------------- | ------------------------------------------------- |
+| `dev`          | Run the development server                        |
+| `build`        | Type-check and build the app into `dist`          |
+| `preview`      | Serve the built app from `dist`                   |
+| `typecheck`    | Type-check the app and tooling                    |
+| `lint`         | Lint the source with oxlint                       |
+| `format`       | Format the source with oxfmt                      |
+| `format-check` | Check the source formatting                       |
+| `test`         | Run the tests with Vitest                         |
+| `check`        | Run typecheck, lint, format-check, test and build |
 
 ## Checks
 
@@ -45,7 +45,7 @@ Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check
 
 - `origin` is GitHub, `git@github.com:JackCuthbert/chill.git`. The repository uses SHA-256 object IDs.
 - `forgejo` is the old Forgejo copy. It holds the SHA-1 history and is no longer pushed to.
-- `LICENSE` is the MIT License with the Commons Clause: anyone may use, change and share the code, but not sell it. The sounds in `public/sounds` keep their own licences. The Licence section in Settings states it; keep the two in step.
+- `LICENSE` is the MIT License with the Commons Clause: anyone may use, change and share the code, but not sell it. The sounds in `public/sounds` and `public/nature` keep their own licences. The Licence section on the About page states it; keep the two in step.
 
 ## Documentation
 

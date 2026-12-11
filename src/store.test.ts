@@ -44,6 +44,50 @@ describe('readSetup', () => {
   })
 })
 
+describe('readSetup ambience', () => {
+  const base = defaults().setup
+
+  it('keeps a mix of known sounds with volumes from 1 to 100', () => {
+    const ambience = { rain: 40, birds: 100 }
+    expect(readSetup({ ...base, ambience })?.ambience).toEqual(ambience)
+  })
+
+  it('drops unknown sounds and bad volumes', () => {
+    const ambience = { rain: 0, birds: 101, wind: 2.5, gong: 50, waves: 30 }
+    expect(readSetup({ ...base, ambience })?.ambience).toEqual({ waves: 30 })
+  })
+
+  it('keeps a video under the bells and drops a bad one', () => {
+    const ambienceVideo = { id: 'dQw4w9WgXcQ', volume: 40 }
+    // Saved before the fade option: it fades, as it did then.
+    expect(readSetup({ ...base, ambienceVideo })?.ambienceVideo).toEqual({
+      ...ambienceVideo,
+      fade: true,
+    })
+    expect(
+      readSetup({ ...base, ambienceVideo: { ...ambienceVideo, fade: false } })
+        ?.ambienceVideo?.fade,
+    ).toBe(false)
+    expect(
+      readSetup({ ...base, ambience: { birds: 50 }, ambienceVideo })?.ambience,
+    ).toEqual({})
+    const bad = { id: 'nope', volume: 40 }
+    expect(readSetup({ ...base, ambienceVideo: bad })?.ambienceVideo).toBe(null)
+  })
+
+  it('keeps a video volume from 1 to 100 and reads others as 100', () => {
+    expect(readSetup({ ...base, videoVolume: 30 })?.videoVolume).toBe(30)
+    expect(readSetup({ ...base, videoVolume: 0 })?.videoVolume).toBe(100)
+    const { videoVolume: _, ...old } = { ...base, videoVolume: 30 }
+    expect(readSetup(old)?.videoVolume).toBe(100)
+  })
+
+  it('reads a setup saved before ambience as silent', () => {
+    const { ambience: _, ...old } = base
+    expect(readSetup(old)?.ambience).toEqual({})
+  })
+})
+
 describe('readData', () => {
   it('keeps a known language and resets an unknown one to system', () => {
     expect(readData({ language: 'en' })?.language).toBe('en')
@@ -59,6 +103,7 @@ describe('backup file', () => {
         {
           youtubeId: 'dQw4w9WgXcQ',
           title: 'Rain',
+          bells: true,
           unavailable: false,
           useCount: 2,
           createdAt: '2026-12-01T10:00:00.000Z',

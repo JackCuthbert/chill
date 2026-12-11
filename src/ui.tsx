@@ -1,13 +1,16 @@
-import { LuMinus, LuPlus } from 'react-icons/lu'
+import { LuEllipsis, LuInfo, LuMinus, LuPlus } from 'react-icons/lu'
 import {
   useId,
   ViewTransition,
   type ComponentProps,
+  type ReactElement,
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import { Popover } from '@base-ui/react/popover'
+import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 
 export const cx = (...names: (string | false | undefined)[]) =>
   names.filter(Boolean).join(' ')
@@ -45,6 +48,7 @@ export interface RadioOption<T extends string> {
   wide?: boolean
   // A picture behind the card, with the text over it.
   image?: string
+  className?: string
 }
 
 // One choice from a list: rows inside a panel or a grid of cards. The picked option shows an orange dot.
@@ -79,6 +83,7 @@ export function RadioList<T extends string>({
               'radio',
               option.wide && 'radio-wide',
               option.image && 'radio-image',
+              option.className,
             )}
             style={
               option.image
@@ -129,7 +134,7 @@ export function Slider({
   onChange,
   picks,
   onPick = onChange,
-  unit = '',
+  format = String,
 }: {
   label: string
   value: number
@@ -140,7 +145,8 @@ export function Slider({
   picks?: number[]
   // Called by the pick buttons. Defaults to onChange.
   onPick?: (value: number) => void
-  unit?: string
+  // The text of a pick button.
+  format?: (value: number) => string
 }) {
   const { t } = useTranslation()
   const slider = (
@@ -174,8 +180,7 @@ export function Slider({
             aria-pressed={pick === value}
             onClick={() => onPick(pick)}
           >
-            {pick}
-            {unit}
+            {format(pick)}
           </button>
         ))}
       </div>
@@ -229,13 +234,17 @@ export function Switch({
   label,
   checked,
   onChange,
+  inLabel,
 }: {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void
+  // Inside a label of its own, which then toggles it.
+  inLabel?: boolean
 }) {
+  const Root = inLabel ? 'span' : 'label'
   return (
-    <label className="switch">
+    <Root className="switch">
       <input
         type="checkbox"
         role="switch"
@@ -244,7 +253,7 @@ export function Switch({
         onChange={(e) => onChange(e.currentTarget.checked)}
       />
       <span aria-hidden="true" />
-    </label>
+    </Root>
   )
 }
 
@@ -276,7 +285,7 @@ export function Field({
   inline,
   children,
 }: {
-  label?: string
+  label?: ReactNode
   hint?: string
   value?: ReactNode
   aside?: ReactNode
@@ -299,6 +308,162 @@ export function Field({
       ) : null}
       {children}
     </div>
+  )
+}
+
+// A label for mouse and keyboard users only; the trigger keeps its own
+// aria-label, and touch never shows it.
+// A ⋯ button that opens a short list of options with rows alike: a switch
+// (MenuSwitch) or an action (MenuButton).
+export function OptionsMenu({
+  label,
+  tooltip,
+  small,
+  open,
+  onOpenChange,
+  children,
+}: {
+  // The button's name; with tooltip, also shown on hover.
+  label: string
+  tooltip?: boolean
+  small?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  children: ReactNode
+}) {
+  const trigger = (
+    <Popover.Trigger
+      className={`${buttonClass('ghost', small ? 'sm' : 'md')} btn-icon`}
+      aria-label={label}
+    >
+      <LuEllipsis />
+    </Popover.Trigger>
+  )
+  return (
+    <Popover.Root
+      {...(open === undefined ? {} : { open })}
+      {...(onOpenChange ? { onOpenChange } : {})}
+    >
+      {tooltip ? <Tooltip label={label}>{trigger}</Tooltip> : trigger}
+      <Popover.Portal>
+        <Popover.Positioner
+          className="popover-positioner"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+        >
+          <Popover.Popup className="panel popover menu options-menu">
+            {children}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+// An option with a switch; the whole row toggles it.
+export function MenuSwitch({
+  icon,
+  label,
+  checked,
+  onChange,
+}: {
+  icon: ReactNode
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label className="menu-item">
+      {icon}
+      <span className="menu-item-text">{label}</span>
+      <Switch inLabel label={label} checked={checked} onChange={onChange} />
+    </label>
+  )
+}
+
+export function MenuButton({
+  icon,
+  danger,
+  children,
+  ...props
+}: ComponentProps<'button'> & { icon: ReactNode; danger?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={cx('menu-item', danger && 'menu-item-danger')}
+      {...props}
+    >
+      {icon}
+      <span className="menu-item-text">{children}</span>
+    </button>
+  )
+}
+
+// An option that opens a page in a new tab.
+export function MenuLink({
+  icon,
+  children,
+  ...props
+}: ComponentProps<'a'> & { icon: ReactNode }) {
+  return (
+    <a className="menu-item" target="_blank" rel="noreferrer" {...props}>
+      {icon}
+      <span className="menu-item-text">{children}</span>
+    </a>
+  )
+}
+
+export function Tooltip({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactElement
+}) {
+  return (
+    <BaseTooltip.Root>
+      <BaseTooltip.Trigger render={children} />
+      <BaseTooltip.Portal>
+        <BaseTooltip.Positioner className="popover-positioner" sideOffset={6}>
+          <BaseTooltip.Popup className="tooltip">{label}</BaseTooltip.Popup>
+        </BaseTooltip.Positioner>
+      </BaseTooltip.Portal>
+    </BaseTooltip.Root>
+  )
+}
+
+// Help text behind an info button. A popover, not a tooltip, so touch
+// and screen readers reach it too.
+export function Infotip({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        openOnHover
+        className={`${buttonClass('ghost', 'sm')} btn-icon`}
+        aria-label={label}
+      >
+        <LuInfo />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          className="popover-positioner"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+        >
+          <Popover.Popup className="panel popover infotip">
+            {children}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
 
@@ -361,23 +526,18 @@ export function Panel({ className, ...props }: ComponentProps<'div'>) {
 export function Row({
   name,
   meta,
-  media,
   aside,
   off,
   children,
 }: {
   name?: ReactNode
   meta?: ReactNode
-  media?: ReactNode
   aside?: ReactNode
   off?: boolean
   children?: ReactNode
 }) {
   return (
-    <div
-      className={cx('row', media !== undefined && 'row-media', off && 'off')}
-    >
-      {media}
+    <div className={cx('row', off && 'off')}>
       {children ?? (
         <div>
           <div className="name">{name}</div>

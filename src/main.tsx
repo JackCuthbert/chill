@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app.tsx'
-import '@fontsource-variable/cabin'
+import '@fontsource-variable/nunito'
 import './styles/index.css'
 
 const root = document.getElementById('root')

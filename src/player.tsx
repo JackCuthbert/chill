@@ -16,15 +16,44 @@ export interface VideoMeta {
 export class VideoControl {
   player: YTPlayer | undefined
   private listeners = new Set<(state: number) => void>()
+  private volume = 100
+  private fading: ReturnType<typeof setInterval> | undefined
 
   attach = (player: YTPlayer | undefined) => {
+    clearInterval(this.fading)
     this.player = player
   }
   play = () => this.player?.playVideo()
   pause = () => this.player?.pauseVideo()
+  restart = () => {
+    this.player?.seekTo(0, true)
+    this.player?.playVideo()
+  }
+  // YouTube remembers the volume, so a reset puts it back to full for the
+  // next video.
   reset = () => {
     this.player?.seekTo(0, true)
     this.player?.pauseVideo()
+    this.setVolume(100)
+  }
+  setVolume = (volume: number) => {
+    clearInterval(this.fading)
+    this.volume = volume
+    this.player?.setVolume(volume)
+  }
+  // The player has no ramp, so the fade steps the volume ten times a second.
+  fade = (to: number, seconds: number, then?: () => void) => {
+    clearInterval(this.fading)
+    const from = this.volume
+    const start = performance.now()
+    this.fading = setInterval(() => {
+      const k = Math.min(1, (performance.now() - start) / (seconds * 1000))
+      this.volume = Math.round(from + (to - from) * k)
+      this.player?.setVolume(this.volume)
+      if (k < 1) return
+      clearInterval(this.fading)
+      then?.()
+    }, 100)
   }
   time = () => this.player?.getCurrentTime() ?? 0
   emit = (state: number) =>

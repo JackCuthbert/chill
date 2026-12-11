@@ -32,7 +32,7 @@ export function LanguageMenu() {
           align="end"
           sideOffset={8}
         >
-          <Menu.Popup className="panel popover language-menu">
+          <Menu.Popup className="panel popover menu">
             <Menu.RadioGroup
               value={current}
               onValueChange={(next: string) =>
@@ -43,22 +43,19 @@ export function LanguageMenu() {
                 <Menu.RadioItem
                   key={code}
                   value={code}
-                  className="language-item"
+                  className="menu-item"
                   closeOnClick
                 >
-                  <Menu.RadioItemIndicator
-                    className="language-check"
-                    keepMounted
-                  >
+                  <Menu.RadioItemIndicator className="menu-check" keepMounted>
                     <LuCheck />
                   </Menu.RadioItemIndicator>
                   {languageName(code)}
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
-            <Menu.Separator className="language-separator" />
+            <Menu.Separator className="menu-separator" />
             <Menu.LinkItem
-              className="language-item"
+              className="menu-item"
               href={helpUrl(current)}
               target="_blank"
               rel="noreferrer"

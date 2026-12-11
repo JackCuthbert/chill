@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { IconContext } from 'react-icons'
+import { LuBell, LuMenu } from 'react-icons/lu'
+import { Menu } from '@base-ui/react/menu'
 import { useTranslation } from 'react-i18next'
 import i18n, { resolveLanguage } from './i18n'
 import { LanguageMenu } from './language'
-import { History, Library, Settings } from './pages'
+import { About, History, Library, Settings } from './pages'
 import { Sit } from './sit'
 import type { StageMode } from './stage'
 import { useData } from './store'
 
-const VIEWS = ['sit', 'library', 'history', 'settings'] as const
+const VIEWS = ['sit', 'library', 'history', 'settings', 'about'] as const
 type View = (typeof VIEWS)[number]
 
 // Icons sit beside text labels, so screen readers skip them.
@@ -52,8 +54,13 @@ export function App() {
     <IconContext.Provider value={ICONS}>
       <div className="app" data-view={view} data-state={state}>
         <header inert={state === 'running' || state === 'paused'}>
+          <button type="button" className="mark" onClick={() => go('sit')}>
+            <span className="mark-icon">
+              <LuBell />
+            </span>
+            Chill
+          </button>
           <nav aria-label={t('nav.label')}>
-            <span className="mark">Chill</span>
             {VIEWS.map((v) => (
               <button
                 key={v}
@@ -66,6 +73,36 @@ export function App() {
             ))}
           </nav>
           <LanguageMenu />
+          {/* The pages on a phone, where the nav is hidden. */}
+          <Menu.Root>
+            <Menu.Trigger
+              className="page-menu-trigger"
+              aria-label={t('nav.menu')}
+            >
+              <LuMenu />
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner
+                className="popover-positioner"
+                side="bottom"
+                align="end"
+                sideOffset={8}
+              >
+                <Menu.Popup className="panel popover menu page-menu">
+                  {VIEWS.map((v) => (
+                    <Menu.Item
+                      key={v}
+                      className="menu-item"
+                      aria-current={v === view ? 'page' : undefined}
+                      onClick={() => go(v)}
+                    >
+                      {t(`nav.${v}`)}
+                    </Menu.Item>
+                  ))}
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
         </header>
         <main className="stage-layer" inert={view !== 'sit'}>
           <Sit onState={setState} away={view !== 'sit'} />
@@ -73,6 +110,7 @@ export function App() {
         {view === 'library' ? <Library /> : null}
         {view === 'history' ? <History /> : null}
         {view === 'settings' ? <Settings /> : null}
+        {view === 'about' ? <About /> : null}
       </div>
     </IconContext.Provider>
   )
