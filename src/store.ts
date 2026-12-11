@@ -243,6 +243,12 @@ export function update(change: (current: Data) => Data) {
   for (const listener of listeners) listener()
 }
 
+export const updateVideo = (id: string, change: (video: Video) => Video) =>
+  update((current) => ({
+    ...current,
+    videos: current.videos.map((v) => (v.youtubeId === id ? change(v) : v)),
+  }))
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => {

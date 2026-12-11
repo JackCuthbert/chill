@@ -18,7 +18,13 @@ import {
 import { SetupSheet, summary } from './setup'
 import { preloadBells } from './sounds'
 import { Stage, stageClock, type StageClock, type StageMode } from './stage'
-import { sameSetup, update, useData, type Setup, type Video } from './store'
+import {
+  sameSetup,
+  updateVideo,
+  useData,
+  type Setup,
+  type Video,
+} from './store'
 import { Button, Confirm, cx, Note } from './ui'
 
 export type SitState = 'setup' | 'running' | 'paused' | 'done'
@@ -32,31 +38,18 @@ function blockedReason(setup: Setup, video: Video | undefined) {
 }
 
 function learn(id: string, meta: VideoMeta) {
-  update((data) => ({
-    ...data,
-    videos: data.videos.map((v) =>
-      v.youtubeId === id
-        ? {
-            ...v,
-            ...(meta.durationSeconds > 0
-              ? { durationSeconds: meta.durationSeconds }
-              : {}),
-            ...(meta.title ? { title: meta.title } : {}),
-            ...(meta.channel ? { channel: meta.channel } : {}),
-          }
-        : v,
-    ),
+  updateVideo(id, (v) => ({
+    ...v,
+    ...(meta.durationSeconds > 0
+      ? { durationSeconds: meta.durationSeconds }
+      : {}),
+    ...(meta.title ? { title: meta.title } : {}),
+    ...(meta.channel ? { channel: meta.channel } : {}),
   }))
 }
 
-function markUnavailable(id: string) {
-  update((data) => ({
-    ...data,
-    videos: data.videos.map((v) =>
-      v.youtubeId === id ? { ...v, unavailable: true } : v,
-    ),
-  }))
-}
+const markUnavailable = (id: string) =>
+  updateVideo(id, (v) => ({ ...v, unavailable: true }))
 
 // Stacks every label in one cell and shows one, so the button is always as
 // wide as its longest label and swapping labels moves nothing.
