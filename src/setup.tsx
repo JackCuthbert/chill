@@ -432,7 +432,7 @@ export function SetupSheet({
 
   const setMinutes = (minutes: number) => {
     const keep = interval ?? 0
-    const fits = keep === 0 || keep === 'half' || keep < minutes
+    const fits = intervalOptions(minutes).some((o) => o.value === keep)
     setSelected(null)
     change({ minutes, offsets: placeBells(minutes * 60, fits ? keep : 0) })
   }

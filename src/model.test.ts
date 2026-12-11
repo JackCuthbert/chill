@@ -43,7 +43,7 @@ describe('constants', () => {
 const labels = (minutes: number) => intervalOptions(minutes).map((o) => o.label)
 
 describe('intervalOptions', () => {
-  it('offers every N only for 3 to 6 parts', () => {
+  it('offers every N only for 3 to 6 even parts', () => {
     expect(labels(5)).toEqual(['Start and end', 'Halfway'])
     expect(labels(10)).toEqual(['Start and end', 'Halfway'])
     expect(labels(20)).toEqual(['Start and end', 'Halfway', 'Every 5 min'])
@@ -53,6 +53,7 @@ describe('intervalOptions', () => {
       'Every 5 min',
       'Every 10 min',
     ])
+    expect(labels(45)).toEqual(['Start and end', 'Halfway', 'Every 15 min'])
     expect(labels(60)).toEqual([
       'Start and end',
       'Halfway',

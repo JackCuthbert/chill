@@ -62,15 +62,17 @@ export function nearLength(seconds: number, minutes: number): boolean {
 
 const EVERY = [5, 10, 15, 20, 30] as const
 
-// Offer "every N" only when it splits the session into 3 to 6 parts: fewer
-// is the same as halfway, more is busy.
+// Offer "every N" only when it splits the session evenly into 3 to 6 parts:
+// fewer is the same as halfway, more is busy.
 export function intervalOptions(
   minutes: number,
 ): { value: Interval; label: string }[] {
   return [
     { value: 0, label: i18n.t('interval.startEnd') },
     { value: 'half', label: i18n.t('interval.half') },
-    ...EVERY.filter((n) => minutes / n >= 3 && minutes / n <= 6).map((n) => ({
+    ...EVERY.filter(
+      (n) => minutes % n === 0 && minutes / n >= 3 && minutes / n <= 6,
+    ).map((n) => ({
       value: n,
       label: i18n.t('interval.every', { n }),
     })),
