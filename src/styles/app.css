@@ -168,19 +168,22 @@ nav button[aria-current='page'] {
   opacity: 0.08;
   transition: fill 0.8s;
 }
+/* The dial shrinks to fit a small screen: beside the edges, and between the
+   header and the controls under it. */
+.sit {
+  --dial: clamp(160px, min(100vw - 48px, 100dvh - 320px), 280px);
+}
+.app:is([data-state='running'], [data-state='paused']) .sit {
+  --dial: clamp(160px, min(100vw - 32px, 100dvh - 260px), 320px);
+}
 .chill-dial {
   position: relative;
   z-index: 2;
-  width: 280px;
-  height: 280px;
+  width: var(--dial);
+  height: var(--dial);
   transition:
     width 0.9s var(--ease),
     height 0.9s var(--ease);
-}
-.chill-stage-running .chill-dial,
-.chill-stage-paused .chill-dial {
-  width: 320px;
-  height: 320px;
 }
 .chill-breath {
   position: absolute;
@@ -234,7 +237,7 @@ nav button[aria-current='page'] {
   text-align: center;
 }
 .chill-time {
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), var(--dial) * 0.23);
   font-weight: 300;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -242,7 +245,7 @@ nav button[aria-current='page'] {
 }
 .chill-stage-running .chill-time,
 .chill-stage-paused .chill-time {
-  font-size: var(--text-display-lg);
+  font-size: min(var(--text-display-lg), var(--dial) * 0.24);
 }
 .chill-stage-paused .chill-time {
   animation: paused 2.4s ease-in-out infinite;
@@ -330,7 +333,7 @@ nav button[aria-current='page'] {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + 190px);
+  top: calc(50% + var(--dial) / 2 + 50px);
   display: grid;
   justify-items: center;
   gap: 14px;
@@ -519,7 +522,7 @@ nav button[aria-current='page'] {
   left: 24px;
   top: 24px;
   z-index: 6;
-  width: 320px;
+  width: min(320px, calc(100% - 48px));
   overflow: hidden;
   opacity: 0;
   transform: translateY(-24px);
@@ -756,21 +759,29 @@ nav button[aria-current='page'] {
 .more {
   margin-top: 12px;
 }
+/* On a phone the pages fill the row beside the language icon. The app name
+   is hidden to make room, and long labels scroll rather than overlap. */
 @media (max-width: 640px) {
   header {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 10px;
-    padding: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 14px 12px;
   }
   header nav {
     grid-column: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  /* Only the icon, in the top corner, so the menu does not push the nav down. */
+  .mark {
+    display: none;
+  }
+  nav button {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
   .language-trigger {
-    position: absolute;
-    top: 14px;
-    right: 8px;
+    grid-column: 2;
+    padding: 0 8px;
   }
   .language-name {
     display: none;
