@@ -52,6 +52,8 @@ Run `mise run check` before you deliver. Format with `mise run format`. Do not u
 
 Every pull request runs `.github/workflows/check.yml`, which runs `mise run check`.
 
+Every Monday, `.github/dependabot.yml` opens update pull requests: one for all minor and patch npm updates, one for each major update of React or Vite and their types and plugins, and one for GitHub Actions. Any other major npm update gets its own pull request.
+
 Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check`, then publishes `dist` to GitHub Pages. `public/CNAME` sets the domain, `chill.jackcuthbert.dev`. The DNS for that name needs a `CNAME` record pointing at `jackcuthbert.github.io`.
 
 ## Repository
