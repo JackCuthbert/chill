@@ -304,6 +304,7 @@ export function Sit({
     key: number
   } | null>(null)
   const [sheet, setSheet] = useState(false)
+  const [ended, setEnded] = useState(false)
   const [control] = useState(() => new VideoControl())
   const clock = useRef(stageClock())
   const usingVideo = setup.source === 'video'
@@ -324,6 +325,7 @@ export function Sit({
   const begin = () => {
     if (blocked) return
     setSheet(false)
+    setEnded(false)
     control.reset()
     setRun((r) => ({
       setup,
@@ -349,7 +351,10 @@ export function Sit({
           video={run.video}
           control={control}
           clock={clock}
-          onState={onState}
+          onState={(state) => {
+            setEnded(state === 'done')
+            onState(state)
+          }}
           onDone={() => {
             control.reset()
             setRun(null)
@@ -400,7 +405,7 @@ export function Sit({
                 },
               }
             : {})}
-          live={run !== null && run.video !== null}
+          live={run !== null && run.video !== null && !ended}
           onMeta={learn}
           onError={markUnavailable}
         />
