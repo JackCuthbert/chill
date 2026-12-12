@@ -2,8 +2,8 @@
 
 The files in this folder are the ambience sounds from [Blanket](https://github.com/rafaelmardojai/blanket),
 as listed in its [sounds licensing file](https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md).
-Blanket edited some of them into seamless loops and evened out their volume. Chill ships Blanket's files unchanged.
-Each file keeps its own licence below; Chill's licence does not apply to them.
+Blanket edited some of them into seamless loops and evened out their volume. Only Sitting ships Blanket's files unchanged.
+Each file keeps its own licence below; Only Sitting's licence does not apply to them.
 
 | File               | Name         | Credit                                                                                                                                                            | License                                                                                     |
 | ------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

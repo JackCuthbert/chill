@@ -58,7 +58,7 @@ export function App() {
             <span className="mark-icon">
               <LuBell />
             </span>
-            Chill
+            Only Sitting
           </button>
           <nav aria-label={t('nav.label')}>
             {VIEWS.map((v) => (

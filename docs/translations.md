@@ -1,6 +1,6 @@
 # Translations
 
-Chill ships in English, Italian and Japanese. Anyone can fix a translation or add a language through a GitHub pull request.
+Only Sitting ships in English, Italian and Japanese. Anyone can fix a translation or add a language through a GitHub pull request.
 
 ## How text gets on screen
 

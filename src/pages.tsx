@@ -5,12 +5,18 @@ import {
   LuExternalLink,
   LuLink,
   LuGithub,
+  LuHeart,
+  LuListVideo,
   LuMonitor,
   LuMoon,
   LuPlus,
+  LuSmartphone,
+  LuSquarePlay,
   LuSun,
   LuTrash2,
+  LuTv,
   LuUpload,
+  LuUserRound,
 } from 'react-icons/lu'
 import { useRef, useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -52,6 +58,7 @@ import {
   Section,
   SkeletonEmpty,
   Switch,
+  Tooltip,
 } from './ui'
 import { parseVideoId, thumbnail, watchUrl } from './youtube'
 
@@ -806,6 +813,93 @@ export function Settings() {
   )
 }
 
+const KINDS = {
+  video: LuSquarePlay,
+  playlist: LuListVideo,
+  person: LuUserRound,
+  app: LuSmartphone,
+  channel: LuTv,
+}
+
+const RECOMMENDED: {
+  kind: keyof typeof KINDS
+  title: string
+  url: string
+  meta?: string
+  loved?: boolean
+  text?: string
+}[] = [
+  {
+    kind: 'video',
+    title: 'Only Sitting',
+    url: watchUrl('3l6wOV7PT6s'),
+    meta: 'Thich Nhat Hanh · Plum Village App',
+    loved: true,
+    text: 'The inspiration for the name of this app.',
+  },
+  {
+    kind: 'video',
+    title: 'There is Only Sitting',
+    url: watchUrl('sx3l2DYqJj4'),
+    meta: 'Thich Nhat Hanh · Plum Village App',
+    loved: true,
+    text: "A staple of the group's daily sit.",
+  },
+  {
+    kind: 'video',
+    title: 'Nothing Here But You',
+    url: watchUrl('MuVCFEqv1AY'),
+    meta: 'Mooji',
+    text: 'Nature sounds and a beautiful voice, from another school.',
+  },
+  {
+    kind: 'playlist',
+    title: 'Guided Meditations',
+    url: 'https://www.youtube.com/playlist?list=PLwt81mQ8kjRMShiGm6z89b3_Kh1hZaKuk',
+    meta: 'London Buddhist Centre',
+    text: 'Meditations from the London Buddhist Centre.',
+  },
+  {
+    kind: 'person',
+    title: 'Tara Brach',
+    url: 'https://www.youtube.com/@TaraBrach',
+    meta: 'YouTube channel',
+    text: 'Guided meditations and talks on mindfulness.',
+  },
+  {
+    kind: 'channel',
+    title: 'Declutter The Mind',
+    url: 'https://www.youtube.com/@DeclutterTheMind',
+    meta: 'YouTube channel',
+    text: 'Guided meditations for beginners and beyond.',
+  },
+  {
+    kind: 'app',
+    title: 'Insight Timer',
+    url: 'https://insighttimer.com/',
+    text: 'A huge library of guided meditations.',
+  },
+  {
+    kind: 'app',
+    title: 'Plum Village App',
+    url: 'https://plumvillage.app/',
+    text: "Meditations, talks and bells from Thich Nhat Hanh's community.",
+  },
+]
+
+function KindIcon({ kind }: { kind: keyof typeof KINDS }) {
+  const { t } = useTranslation()
+  const Icon = KINDS[kind]
+  const label = t(`about.${kind}`)
+  return (
+    <Tooltip label={label}>
+      <span className="kind" role="img" aria-label={label}>
+        <Icon />
+      </span>
+    </Tooltip>
+  )
+}
+
 export function About() {
   const { t } = useTranslation()
   return (
@@ -825,23 +919,50 @@ export function About() {
         }
       >
         <Panel className="prose">
-          <p>{t('about.text')}</p>
+          <p>{t('about.story')}</p>
+          <p>{t('about.why')}</p>
+          <p>{t('about.use')}</p>
+          <p>{t('about.closing')}</p>
           <p>
-            <Trans
-              i18nKey="about.designed"
-              components={{
-                site: (
-                  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
-                  <a
-                    href="https://jackcuthbert.dev"
-                    target="_blank"
-                    rel="noreferrer"
-                  />
-                ),
-              }}
-            />
+            <em>
+              <Trans
+                i18nKey="about.designed"
+                components={{
+                  site: (
+                    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
+                    <a
+                      href="https://jackcuthbert.dev"
+                      target="_blank"
+                      rel="noreferrer"
+                    />
+                  ),
+                }}
+              />
+            </em>
           </p>
         </Panel>
+      </Section>
+      <Section title={t('about.inspirationTitle')}>
+        <Panel className="prose">
+          <p>{t('about.inspiration')}</p>
+        </Panel>
+      </Section>
+      <Section title={t('about.recommendationsTitle')}>
+        <div className="recommendations">
+          {RECOMMENDED.map((v) => (
+            <Panel key={v.url} className="recommendation">
+              <KindIcon kind={v.kind} />
+              <a className="name" href={v.url} target="_blank" rel="noreferrer">
+                {v.title}
+              </a>
+              {v.loved ? (
+                <LuHeart className="loved" aria-hidden="true" />
+              ) : null}
+              {v.meta ? <div className="meta">{v.meta}</div> : null}
+              {v.text ? <p>{v.text}</p> : null}
+            </Panel>
+          ))}
+        </div>
       </Section>
       <Section title={t('about.privacy')}>
         <Panel className="prose">

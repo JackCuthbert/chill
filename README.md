@@ -1,7 +1,7 @@
-<h1 align="center">Chill</h1>
+<h1 align="center">Only Sitting</h1>
 
 <p align="center">
-  <img src="docs/screenshot.png" width="1024" alt="Chill's Sit page: a timer reading 20:00 with a Begin button">
+  <img src="docs/screenshot.png" width="1024" alt="Only Sitting's Sit page: a timer reading 20:00 with a Begin button">
 </p>
 
 <p align="center">
