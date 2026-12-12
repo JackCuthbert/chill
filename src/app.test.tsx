@@ -115,7 +115,7 @@ describe('App', () => {
     expect(screen.getByText(/translated by AI/)).toBeTruthy()
     expect(
       screen.getByRole('link', { name: 'help translate' }).getAttribute('href'),
-    ).toBe('https://github.com/JackCuthbert/chill/tree/main/src/locales')
+    ).toBe('https://github.com/JackCuthbert/only-sitting/tree/main/src/locales')
   })
 
   it('picks the theme on the Settings page', () => {
@@ -151,7 +151,7 @@ describe('App', () => {
       screen
         .getByRole('link', { name: 'MIT License with the Commons Clause' })
         .getAttribute('href'),
-    ).toBe('https://github.com/JackCuthbert/chill/blob/main/LICENSE')
+    ).toBe('https://github.com/JackCuthbert/only-sitting/blob/main/LICENSE')
   })
 
   it('offers the languages and a link to help translate', async () => {
@@ -166,7 +166,7 @@ describe('App', () => {
       screen
         .getByRole('menuitem', { name: 'Help translate' })
         .getAttribute('href'),
-    ).toBe('https://github.com/JackCuthbert/chill/tree/main/src/locales')
+    ).toBe('https://github.com/JackCuthbert/only-sitting/tree/main/src/locales')
   })
 
   it('switches to Japanese from the language menu', async () => {

@@ -40,11 +40,11 @@ Every pull request runs `.github/workflows/check.yml`, which runs `mise run chec
 
 Every Monday, `.github/dependabot.yml` opens update pull requests: one for all minor and patch npm updates, one for each major update of React or Vite and their types and plugins, and one for GitHub Actions. Any other major npm update gets its own pull request.
 
-Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check`, then publishes `dist` to GitHub Pages. `public/CNAME` sets the domain, `chill.jackcuthbert.dev`. The DNS for that name needs a `CNAME` record pointing at `jackcuthbert.github.io`.
+Every push to `main` runs `.github/workflows/pages.yml`: it runs `mise run check`, then publishes `dist` to GitHub Pages.
 
 ## Repository
 
-- `origin` is GitHub, `git@github.com:JackCuthbert/chill.git`. The repository uses SHA-256 object IDs.
+- `origin` is GitHub, `git@github.com:JackCuthbert/only-sitting.git`. The repository uses SHA-256 object IDs.
 - `forgejo` is the old Forgejo copy. It holds the SHA-1 history and is no longer pushed to.
 - `LICENSE` is the MIT License with the Commons Clause: anyone may use, change and share the code, but not sell it. The sounds in `public/sounds` and `public/nature` keep their own licences. The Licence section on the About page states it; keep the two in step.
 
