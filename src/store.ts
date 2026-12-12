@@ -98,6 +98,42 @@ const seedPresets = (): Preset[] =>
     },
   }))
 
+// The recommended videos on the About page and a rain video for bells, so a
+// new library is not empty.
+const SEED_VIDEOS: Pick<
+  Video,
+  'youtubeId' | 'title' | 'channel' | 'durationSeconds' | 'bells'
+>[] = [
+  {
+    youtubeId: '3l6wOV7PT6s',
+    title: 'Only Sitting | Immersive Meditation Guided by Thich Nhat Hanh',
+    channel: 'Plum Village App',
+    durationSeconds: 1223,
+  },
+  {
+    youtubeId: 'MuVCFEqv1AY',
+    title: 'Mooji ♥ Nothing Here But You ◦ Guided Meditation',
+    channel: 'Mooji ♥ Answers',
+    durationSeconds: 1200,
+  },
+  {
+    youtubeId: 'bhWJF9FlBqM',
+    title:
+      'Relaxing Sound of Rain and Wind in Forest 1 Hour / Rain Drops Falling From Trees with Wind',
+    channel: 'Relaxing Sounds Of Nature',
+    durationSeconds: 3600,
+    bells: true,
+  },
+]
+
+const seedVideos = (): Video[] =>
+  SEED_VIDEOS.map((v) =>
+    Object.assign(
+      { unavailable: false, useCount: 0, createdAt: new Date().toISOString() },
+      v,
+    ),
+  )
+
 export function defaults(): Data {
   const presets = seedPresets()
   return {
@@ -106,7 +142,7 @@ export function defaults(): Data {
     theme: 'system',
     language: 'system',
     presets,
-    videos: [],
+    videos: seedVideos(),
     sessions: [],
   }
 }
