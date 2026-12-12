@@ -84,6 +84,8 @@ export class AmbiencePlayer {
   private tracks = new Map<AmbienceId, Track>()
   private master: GainNode
   private stopped = false
+  // The latest mix, as a newer set() can change a level while a file loads.
+  private mix: Mix = {}
 
   constructor() {
     const ctx = audio()
@@ -93,6 +95,7 @@ export class AmbiencePlayer {
   }
 
   async set(mix: Mix) {
+    this.mix = mix
     const ctx = audio()
     void ctx.resume()
     for (const [id, track] of this.tracks) {
@@ -120,7 +123,7 @@ export class AmbiencePlayer {
       if (this.stopped || this.tracks.get(id)?.source !== source) continue
       source.connect(gain)
       source.start()
-      ramp(gain.gain, level, 0.8)
+      ramp(gain.gain, (this.mix[id] ?? 0) / 100, 0.8)
     }
   }
 

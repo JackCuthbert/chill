@@ -15,6 +15,7 @@ import {
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ambienceName, mixIds, type AmbienceId, type Mix } from './ambience'
 import i18n from './i18n'
 import { bellName, formatClock } from './model'
 import { Player, VideoControl, type VideoMeta } from './player'
@@ -24,7 +25,13 @@ import {
   useSession,
   type RunVideo,
 } from './session'
-import { guidedVideo, SetupSheet, summary, underVideo } from './setup'
+import {
+  AMBIENCE_ICONS,
+  guidedVideo,
+  SetupSheet,
+  summary,
+  underVideo,
+} from './setup'
 import { preloadBells } from './sounds'
 import { Stage, stageClock, type StageClock, type StageMode } from './stage'
 import {
@@ -81,25 +88,47 @@ function Swap({ shown, labels }: { shown: number; labels: ReactNode[] }) {
   )
 }
 
-// How loud a video is only shows once it plays, so the bell and video
-// volumes can change while sitting. Both save, so the next session starts
-// there.
+// How loud a video or sound is only shows once it plays, so the bell, video
+// and sound volumes can change while sitting. All save, so the next session
+// starts there.
 function VolumeControl({
   bells,
   volume,
   video,
   videoVolume,
+  mix: startMix,
+  onMix,
   control,
 }: {
   bells: boolean
   volume: number
   video: RunVideo | null
-  // The video's volume as the session began.
+  // The video's volume and the sounds as the session began.
   videoVolume: number
+  mix: Mix
+  onMix: (mix: Mix) => void
   control: VideoControl
 }) {
   const { t } = useTranslation()
   const [level, setLevel] = useState(videoVolume)
+  const [mix, setMix] = useState(startMix)
+  const sounds = video ? [] : mixIds(mix)
+  const changeSound = (id: AmbienceId, next: number) => {
+    const changed = { ...mix, [id]: next }
+    setMix(changed)
+    onMix(changed)
+    update((data) =>
+      data.setup.ambience[id]
+        ? {
+            ...data,
+            setup: {
+              ...data.setup,
+              ambience: { ...data.setup.ambience, [id]: next },
+            },
+          }
+        : data,
+    )
+  }
   const changeVideo = (next: number) => {
     setLevel(next)
     control.setVolume(next)
@@ -135,6 +164,8 @@ function VolumeControl({
           side="top"
           align="end"
           sideOffset={8}
+          // Many sounds scroll in place rather than flip the popover aside.
+          collisionAvoidance={{ side: 'none' }}
         >
           <Popover.Popup className="panel popover run-volume">
             {bells ? (
@@ -160,6 +191,42 @@ function VolumeControl({
                   onChange={changeVideo}
                 />
               </Field>
+            ) : null}
+            {sounds.length > 0 ? (
+              <div
+                className="run-mix"
+                role="group"
+                aria-labelledby="run-mix-title"
+              >
+                <h3 id="run-mix-title">{t('ambience.title')}</h3>
+                <div className="run-mix-list">
+                  {sounds.map((id) => {
+                    const Icon = AMBIENCE_ICONS[id]
+                    return (
+                      <Field
+                        key={id}
+                        label={
+                          <span className="mixer-label">
+                            <Icon aria-hidden="true" />
+                            {ambienceName(id)}
+                          </span>
+                        }
+                        value={`${mix[id] ?? 0}%`}
+                      >
+                        <Slider
+                          label={t('ambience.volume', {
+                            name: ambienceName(id),
+                          })}
+                          min={1}
+                          max={100}
+                          value={mix[id] ?? 0}
+                          onChange={(next) => changeSound(id, next)}
+                        />
+                      </Field>
+                    )
+                  })}
+                </div>
+              </div>
             ) : null}
           </Popover.Popup>
         </Popover.Positioner>
@@ -361,6 +428,8 @@ function Running({
               volume={volume}
               video={video}
               videoVolume={video?.background?.volume ?? setup.videoVolume}
+              mix={setup.ambience}
+              onMix={run.setMix}
               control={control}
             />
           }
