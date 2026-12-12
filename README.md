@@ -12,7 +12,7 @@
 <summary>Screenshots</summary>
 
 <p>A sit in progress over a background video, with the volume controls open.</p>
-<img src="docs/screenshots/sit.png" width="1024" alt="A sit in progress: the timer reads 19:44, a rain video plays in a small player at the top left, and the volume popover above Pause and End shows bell and video volume sliders">
+<img src="docs/screenshots/sit.png" width="1024" alt="A sit in progress: the timer reads 19:42, a rain video plays in a small player at the top left, and the volume popover above Pause and End shows bell and video volume sliders">
 
 <p>The session sheet: type, presets, and the settings each preset holds.</p>
 <img src="docs/screenshots/session-sheet.png" width="1024" alt="The session sheet with Bells picked, three presets with Long sit picked, and rows for Session settings, Sound mixer and Background video">

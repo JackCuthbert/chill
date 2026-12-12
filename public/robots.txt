@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chill.jackcuthbert.dev/sitemap.xml
+Sitemap: https://onlysitting.app/sitemap.xml

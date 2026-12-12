@@ -909,7 +909,7 @@ export function About() {
         aside={
           <a
             className="btn btn-ghost btn-sm"
-            href="https://github.com/JackCuthbert/chill"
+            href="https://github.com/JackCuthbert/only-sitting"
             target="_blank"
             rel="noreferrer"
           >
@@ -980,7 +980,7 @@ export function About() {
                 licence: (
                   // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Trans fills it
                   <a
-                    href="https://github.com/JackCuthbert/chill/blob/main/LICENSE"
+                    href="https://github.com/JackCuthbert/only-sitting/blob/main/LICENSE"
                     target="_blank"
                     rel="noreferrer"
                   />

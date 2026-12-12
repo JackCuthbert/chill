@@ -4,8 +4,10 @@ import { Menu } from '@base-ui/react/menu'
 import { languageName, LANGUAGES, resolveLanguage } from './i18n'
 import { update, useData } from './store'
 
-const LOCALES = 'https://github.com/JackCuthbert/chill/tree/main/src/locales'
-const EDIT = 'https://github.com/JackCuthbert/chill/edit/main/src/locales'
+const LOCALES =
+  'https://github.com/JackCuthbert/only-sitting/tree/main/src/locales'
+const EDIT =
+  'https://github.com/JackCuthbert/only-sitting/edit/main/src/locales'
 
 // English links to the folder, whose README says how to add a language.
 // GitHub's editor forks the repository and opens a pull request on save.
