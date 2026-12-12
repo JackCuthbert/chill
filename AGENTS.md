@@ -1,6 +1,6 @@
 # Agent instructions
 
-Chill is a meditation timer that runs in the browser. It has no server: all data lives in browser storage.
+Only Sitting is a meditation timer that runs in the browser. It has no server: all data lives in browser storage.
 
 ## Docs
 
@@ -22,6 +22,7 @@ Run each task with `mise run <task>`. Run `npm install` first.
 | `dev`          | Run the development server                        |
 | `build`        | Type-check and build the app into `dist`          |
 | `preview`      | Serve the built app from `dist`                   |
+| `icons`        | Render the PNG icons from `public/favicon.svg`    |
 | `typecheck`    | Type-check the app and tooling                    |
 | `lint`         | Lint the source with oxlint                       |
 | `format`       | Format the source with oxfmt                      |

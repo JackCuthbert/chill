@@ -155,7 +155,7 @@ describe('backup file', () => {
   it('rejects files that are not a backup', () => {
     expect(() => importFile(defaults(), 'nope')).toThrow('not valid JSON')
     expect(() => importFile(defaults(), '{"presets":[]}')).toThrow(
-      'not a Chill backup',
+      'not a Only Sitting backup',
     )
     expect(() =>
       importFile(defaults(), '{"kind":"chill-backup","version":2}'),

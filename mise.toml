@@ -13,6 +13,10 @@ run = "tsc -b && vite build"
 description = "Serve the built app from dist"
 run = "vite preview"
 
+[tasks.icons]
+description = "Render the PNG icons from public/favicon.svg"
+run = "node icons.ts"
+
 [tasks.typecheck]
 description = "Type-check the app and tooling"
 run = "tsc -b --pretty false"

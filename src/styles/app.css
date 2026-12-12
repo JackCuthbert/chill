@@ -784,6 +784,40 @@ nav button[aria-current='page'] {
 .video-card-title {
   font-weight: 600;
 }
+/* Columns, not a grid, so a short card does not leave a gap beside a tall one. */
+.recommendations {
+  columns: 2;
+  column-gap: 12px;
+}
+.recommendation {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  position: relative;
+  padding: 16px 40px 16px 16px;
+}
+.recommendation .kind {
+  display: inline-flex;
+  margin-right: 8px;
+  vertical-align: -3px;
+  color: var(--muted);
+}
+.recommendation .name {
+  font-weight: 600;
+}
+.recommendation .loved {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--accent);
+  fill: currentColor;
+}
+.recommendation .meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.recommendation p {
+  margin: 8px 0 0;
+}
 .video-card.off {
   filter: grayscale(1);
   opacity: 0.6;
@@ -868,6 +902,9 @@ nav button[aria-current='page'] {
 @media (max-width: 640px) {
   .video-cards {
     grid-template-columns: 1fr;
+  }
+  .recommendations {
+    columns: 1;
   }
   /* The name and icon, then the language icon and the page menu. */
   header {

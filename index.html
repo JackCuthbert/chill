@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chill · A calm meditation timer</title>
+    <title>Only Sitting · Free online meditation timer, no sign-up</title>
     <meta
       name="description"
-      content="A calm meditation timer for the browser. Sit with bells or a YouTube video and keep a history of your sessions. No accounts, no tracking: your data stays on your device."
+      content="A calm, thoughtfully designed meditation timer for mindfulness and wellbeing. Free and easy to use, with no login and no tracking: everything stays on your device."
     />
     <meta name="author" content="Jack Cuthbert" />
     <link rel="canonical" href="https://chill.jackcuthbert.dev/" />
@@ -15,32 +15,55 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f1ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#262624" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <style>
+      .js .no-js-text {
+        display: none;
+      }
+    </style>
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Chill" />
-    <meta property="og:title" content="Chill · A calm meditation timer" />
+    <meta property="og:site_name" content="Only Sitting" />
+    <meta property="og:title" content="Only Sitting · Free online meditation timer, no sign-up" />
     <meta
       property="og:description"
-      content="Sit with bells or a YouTube video and keep a history of your sessions. Your data stays on your device."
+      content="A calm, thoughtfully designed meditation timer that's easy to use. No login, no tracking: everything stays on your device."
     />
     <meta property="og:url" content="https://chill.jackcuthbert.dev/" />
     <meta property="og:image" content="https://chill.jackcuthbert.dev/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Chill, a calm meditation timer: a timer face reading 20:00 on a line of bells" />
-    <!-- Apps that read the Twitter tags (Slack, X) get the square thumbnail;
-         the rest use the Open Graph banner above. -->
+    <meta property="og:image:alt" content="Only Sitting, a calm meditation timer: a timer face reading 20:00 on a line of bells" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Chill · A calm meditation timer" />
+    <meta name="twitter:title" content="Only Sitting · Free online meditation timer, no sign-up" />
     <meta
       name="twitter:description"
-      content="Sit with bells or a YouTube video and keep a history of your sessions. Your data stays on your device."
+      content="A calm, thoughtfully designed meditation timer that's easy to use. No login, no tracking: everything stays on your device."
     />
     <meta name="twitter:image" content="https://chill.jackcuthbert.dev/og-square.png" />
-    <meta name="twitter:image:alt" content="The Chill bell icon" />
+    <meta name="twitter:image:alt" content="The Only Sitting bell icon" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="no-js-text">
+        <h1>Only Sitting · A free, private meditation timer</h1>
+        <p>
+          Only Sitting is a calm, free meditation timer for mindfulness and wellbeing. It's
+          thoughtfully designed and easy to use: set a length, place interval bells along a
+          timeline, and sit in silence, with nature sounds, or with a guided meditation from YouTube.
+        </p>
+        <p>
+          It's local first: no login, no account and no tracking. Your settings and session history
+          stay on your device.
+        </p>
+        <p>
+          It started with a small meditation group at work, and takes its name from Thich Nhat
+          Hanh's guided meditation Only Sitting.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -65,7 +65,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
     expect(
-      await screen.findByRole('heading', { name: 'About Chill' }),
+      await screen.findByRole('heading', { name: 'About Only Sitting' }),
     ).toBeTruthy()
   })
 
@@ -82,12 +82,12 @@ describe('App', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/^Added /)
   })
 
-  it('goes back to Sit from the Chill mark', async () => {
+  it('goes back to Sit from the Only Sitting mark', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'History' }))
     expect(await screen.findByText('No sessions yet.')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Chill' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Only Sitting' }))
     expect(screen.queryByText('No sessions yet.')).toBeNull()
     expect(
       screen.getByRole('button', { name: 'Sit' }).getAttribute('aria-current'),
@@ -102,7 +102,7 @@ describe('App', () => {
     expect(sit.getAttribute('aria-current')).toBe('page')
     fireEvent.click(screen.getByRole('menuitem', { name: 'History' }))
     expect(await screen.findByText('No sessions yet.')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Chill' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Only Sitting' }))
   })
 
   it('picks the language on the Settings page, with a note on AI', () => {
@@ -135,7 +135,7 @@ describe('App', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'About' }))
     expect(
-      screen.getByRole('link', { name: 'Jack Cuthbert' }).getAttribute('href'),
+      screen.getByRole('link', { name: 'Jack' }).getAttribute('href'),
     ).toBe('https://jackcuthbert.dev')
     expect(screen.getByRole('link', { name: 'Bell 1' })).toBeTruthy()
     expect(
