@@ -188,7 +188,7 @@ function BellPreview({ sound, volume }: { sound: BellSound; volume: number }) {
   )
 }
 
-const AMBIENCE_ICONS = {
+export const AMBIENCE_ICONS = {
   birds: LuBird,
   stream: LuDroplets,
   wind: LuWind,

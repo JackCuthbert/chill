@@ -1054,6 +1054,42 @@ nav button[aria-current='page'] {
   align-items: center;
   gap: 8px;
 }
+/* The volume popover fits the space above its button. Its sounds sit under
+   one heading in rows tighter than a sheet field, and scroll past three, so
+   Bell volume stays in view. */
+.run-volume {
+  display: flex;
+  flex-direction: column;
+  max-height: min(var(--available-height), 560px);
+}
+.run-mix {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.run-mix h3 {
+  margin: 0;
+  padding: 14px 20px 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.run-mix-list {
+  /* three 70px sound rows, then it scrolls */
+  max-height: calc(3 * 70px + 6px);
+  overflow-y: auto;
+  padding-bottom: 6px;
+}
+.run-mix .field {
+  padding: 10px 20px;
+}
+.run-mix .field + .field {
+  border-top: 0;
+}
+.run-mix .field-value {
+  font-size: var(--text-md);
+}
 .radios-cards .radio > .icon.bell-icon,
 .radios-cards .radio:has(input:checked) > .icon.bell-icon {
   color: var(--c);

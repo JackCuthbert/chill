@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { AmbiencePlayer, mixIds } from './ambience'
+import { AmbiencePlayer, mixIds, type Mix } from './ambience'
 import { bellsCrossed, type BellSound } from './model'
 import type { VideoControl } from './player'
 import { playBell, stopBells } from './sounds'
@@ -332,5 +332,6 @@ export function useSession(
     pause,
     resume,
     end,
+    setMix: (mix: Mix) => void ambience.current?.set(mix),
   }
 }

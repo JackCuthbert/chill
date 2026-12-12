@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AmbiencePlayer } from './ambience'
 import { App } from './app'
 import { exportFile, getData, update, updateVideo, type Video } from './store'
 
@@ -397,6 +398,63 @@ describe('App', () => {
     expect(document.querySelector('.run-resume')).toBeNull()
     update(() => before)
     play.mockRestore()
+  })
+
+  it('changes the sound volumes while sitting', async () => {
+    // The first bell rings at once, and jsdom has no audio playback.
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue(undefined)
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        destination = {}
+        createGain = () => ({ gain: { value: 0 }, connect: () => {} })
+      },
+    )
+    const set = vi
+      .spyOn(AmbiencePlayer.prototype, 'set')
+      .mockResolvedValue(undefined)
+    const fade = vi
+      .spyOn(AmbiencePlayer.prototype, 'fade')
+      .mockReturnValue(undefined)
+    const before = getData()
+    update((data) => ({
+      ...data,
+      setup: {
+        ...data.setup,
+        source: 'bells',
+        warmup: 0,
+        ambienceVideo: null,
+        ambience: { birds: 30, rain: 60 },
+      },
+    }))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Begin' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Volume' }))
+    const popup = await screen.findByRole('dialog')
+    const mixer = within(popup).getByRole('group', { name: 'Sound mixer' })
+    expect(
+      within(mixer)
+        .getAllByRole('slider')
+        .map((s) => s.getAttribute('aria-label')),
+    ).toEqual(['Birds volume', 'Rain volume'])
+    expect(
+      within(popup).queryByRole('slider', { name: 'Video volume' }),
+    ).toBeNull()
+    fireEvent.change(
+      within(mixer).getByRole('slider', { name: 'Rain volume' }),
+      { target: { value: '80' } },
+    )
+    expect(set).toHaveBeenLastCalledWith({ birds: 30, rain: 80 })
+    expect(getData().setup.ambience).toEqual({ birds: 30, rain: 80 })
+    // Unmounting stops the player, which needs the mocks still in place.
+    cleanup()
+    update(() => before)
+    set.mockRestore()
+    fade.mockRestore()
+    play.mockRestore()
+    vi.unstubAllGlobals()
   })
 
   it('orders the sit buttons Volume, Pause, End, with no Pause while settling', async () => {
